@@ -19,6 +19,7 @@ Documentação:
 | [`docs/O-QUE-FALTA-VOCE-FAZER.md`](docs/O-QUE-FALTA-VOCE-FAZER.md) | **Comece por aqui.** O passo a passo, em linguagem simples, do que depende só do titular: acordar o banco, rodar o SQL, subir o site, chave da IA. |
 | [`docs/AVALIACAO-FINAL.md`](docs/AVALIACAO-FINAL.md) | O que existe, o que ficou de fora e por quê, e a varredura de botões e rolagem. |
 | [`docs/PUBLICAR.md`](docs/PUBLICAR.md) | O passo a passo técnico de publicação, com os comandos. |
+| [`docs/PLANO-CADASTRO-UNICO.md`](docs/PLANO-CADASTRO-UNICO.md) | Cadastro único e configuração separada: o que existe hoje, os campos a unificar, os duvidosos e o plano em 9 etapas. **Aguardando aprovação.** |
 | [`docs/COMO-ESTA-A-SEGURANCA.md`](docs/COMO-ESTA-A-SEGURANCA.md) | O estado da segurança hoje, em linguagem simples: o que já protege, o que está desligado e o que segue aberto. |
 | [`docs/BACKUP-E-RESTAURACAO.md`](docs/BACKUP-E-RESTAURACAO.md) | Como o backup diário funciona, o que depende de você, e o passo a passo testado da restauração. |
 | [`docs/AVALIACAO-SEGURANCA-E-DESEMPENHO.md`](docs/AVALIACAO-SEGURANCA-E-DESEMPENHO.md) | Os 32 itens de segurança, criptografia e desempenho avaliados um a um contra o código, com medição em banco local carregado com 3 anos de dados. |
