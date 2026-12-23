@@ -138,8 +138,13 @@ Já deixei o backup automático pronto. Falta você guardar dois segredos:
    computador ou seu Drive). Backup que mora num lugar só não é backup.
 
 **Como saber que deu certo:** o job fica verde e aparece um artefato de mais de
-10 KB. Depois disso ele roda sozinho todo dia às 04:41 da manhã, e o GitHub te
-manda e-mail se algum dia falhar.
+10 KB.
+
+⚠️ **Falta um detalhe que não é segredo:** o GitHub só roda tarefa agendada a
+partir do ramo principal, e este trabalho está no ramo de testes. Então, por
+enquanto, o backup só roda quando você aperta **Run workflow**. Quando validar o
+sistema, me peça para levar o robô de backup para o ramo principal — aí ele passa
+a rodar sozinho todo dia às 04:41, e o GitHub te manda e-mail se falhar.
 
 **Por que o arquivo é criptografado:** este repositório é público, e no GitHub
 qualquer pessoa com conta consegue baixar artefato de repositório público. O

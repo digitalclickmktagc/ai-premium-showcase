@@ -74,7 +74,13 @@ Dois segredos no GitHub. Uma vez só.
    GitHub** — no seu computador ou no seu Google Drive. Backup que mora num
    lugar só não é backup.
 
-Depois disso, acontece sozinho todo dia às 04:41 da manhã.
+6. **Falta um passo que não é segredo:** o GitHub só roda tarefa agendada a
+   partir do **ramo principal** (`main`) — está na documentação deles:
+   *"Scheduled workflows will only run on the default branch"*. Como este
+   trabalho todo está no ramo de testes, o backup ainda **não roda sozinho**.
+   Quando você validar, me peça para levar o robô de backup para o `main`; aí
+   sim ele passa a rodar todo dia às 04:41 da manhã. Até lá, dá para rodar à
+   mão pela aba Actions sempre que quiser.
 
 > Se o job falhar algum dia, o GitHub te manda e-mail. Não ignore esse e-mail.
 
