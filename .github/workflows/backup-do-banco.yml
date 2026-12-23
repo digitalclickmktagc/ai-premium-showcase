@@ -1,0 +1,112 @@
+# Backup do banco do Calendário Editorial.
+#
+# POR QUE ISTO EXISTE
+# O plano gratuito do Supabase NÃO faz backup. A documentação deles diz:
+# "We automatically back up all Pro, Team, and Enterprise Plan projects on a
+# daily basis" — o plano gratuito não está na lista. Sem este job, se o projeto
+# for apagado ou suspenso, não há de onde voltar.
+#
+# POR QUE O ARQUIVO É CRIPTOGRAFADO
+# Este repositório é PÚBLICO. A documentação do GitHub diz que "People who are
+# signed into GitHub and have read access to a repository can download workflow
+# artifacts" — em repositório público, isso é qualquer pessoa com conta. O
+# backup tem e-mail, telefone, CPF/CNPJ, contratos e financeiro de todos os
+# clientes. Por isso ele é criptografado com AES-256 ANTES de virar artefato, e
+# o job se recusa a rodar sem a senha.
+#
+# O QUE VOCÊ PRECISA CONFIGURAR (uma vez só)
+# Em Settings → Secrets and variables → Actions → New repository secret:
+#   SUPABASE_DB_URL  — Supabase → Project Settings → Database → Connection
+#                      string → URI (a senha do banco, não a chave anon)
+#   BACKUP_SENHA     — uma senha longa que SÓ VOCÊ tem. Guarde num gerenciador
+#                      de senhas. Perdeu a senha, perdeu o backup.
+#
+# COMO RESTAURAR
+#   docs/BACKUP-E-RESTAURACAO.md
+
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: "41 7 * * *" # todo dia ~07:41 UTC (04:41 BRT), fora do horário de pico
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-do-banco
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sem os dois segredos o job para aqui, em vez de gerar um backup
+      # incompleto ou — pior — um arquivo sem criptografia num repo público.
+      - name: Conferir os segredos
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          set -euo pipefail
+          faltando=""
+          [ -n "${SUPABASE_DB_URL:-}" ] || faltando="$faltando SUPABASE_DB_URL"
+          [ -n "${BACKUP_SENHA:-}" ]    || faltando="$faltando BACKUP_SENHA"
+          if [ -n "$faltando" ]; then
+            echo "::error::Faltam os segredos:$faltando — veja o cabeçalho deste arquivo."
+            exit 1
+          fi
+          # Uma senha curta não protege nada.
+          if [ "${#BACKUP_SENHA}" -lt 16 ]; then
+            echo "::error::BACKUP_SENHA tem menos de 16 caracteres. Use uma senha longa."
+            exit 1
+          fi
+          echo "Segredos presentes."
+
+      # O pg_dump recusa banco mais novo que ele, e a Supabase roda PostgreSQL
+      # 15 ou 17. Instala o cliente 17 do repositório oficial do PostgreSQL.
+      - name: Instalar o cliente do PostgreSQL 17
+        run: |
+          set -euo pipefail
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo gpg --dearmor -o /usr/share/keyrings/pgdg.gpg
+          echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          # Se a instalação falhar em silêncio, o backup sai errado. Confere.
+          versao=$(pg_dump --version | grep -oE '[0-9]+' | head -1)
+          echo "pg_dump versão $versao"
+          [ "$versao" -ge 17 ] || { echo "::error::pg_dump ainda é $versao."; exit 1; }
+
+      - name: Gerar o backup criptografado
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: ./scripts/backup/fazer-backup.sh "backup-$(date -u +%Y-%m-%d)"
+
+      # Trava final: se por qualquer motivo sobrou um .tar.gz sem criptografia,
+      # o job falha em vez de publicar dado pessoal num repositório público.
+      - name: Conferir que nada sai sem criptografia
+        run: |
+          set -euo pipefail
+          if ls backup-*.tar.gz 2>/dev/null; then
+            echo "::error::Existe backup sem criptografia. Abortando antes de publicar."
+            exit 1
+          fi
+          ls -la backup-*.tar.gz.gpg
+          tamanho=$(stat -c%s backup-*.tar.gz.gpg)
+          echo "Tamanho: $tamanho bytes"
+          # Um arquivo minúsculo quer dizer banco vazio ou dump quebrado.
+          [ "$tamanho" -gt 10240 ] || { echo "::error::Backup pequeno demais ($tamanho bytes)."; exit 1; }
+
+      - name: Guardar como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup-*.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
