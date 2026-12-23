@@ -6,8 +6,8 @@ O sistema está pronto e testado. O que falta não é programação: são coisas
 dependem de **contas que são suas**, com **senha que é sua** e **cartão que é
 seu**. Ninguém consegue fazer por você.
 
-São **4 tarefas obrigatórias** e **3 opcionais**. Faça na ordem.
-Tempo total: cerca de **1 hora** na primeira vez.
+São **5 tarefas obrigatórias** e **3 opcionais**. Faça na ordem.
+Tempo total: cerca de **1 hora e 10 minutos** na primeira vez.
 
 > **Antes de começar:** nada aqui apaga dado nenhum. Se travar em algum passo,
 > pare e me chame — é melhor perguntar do que chutar.
@@ -103,6 +103,50 @@ as seções mostram o resultado esperado (está escrito no topo do arquivo).
 
 **Como saber que deu certo:** abra `seudominio.com.br/app/login`, entre, e
 aperte F5. Se continuar na mesma tela em vez de dar 404, está certo.
+
+---
+
+## Tarefa 5 — Ligar o backup ⏱️ 10 minutos
+
+**Esta é a mais importante da lista.** Hoje o banco **não tem backup nenhum**: o
+Supabase só faz backup automático dos planos pagos. Se o projeto for apagado por
+engano ou suspenso, não há de onde voltar.
+
+Já deixei o backup automático pronto. Falta você guardar dois segredos:
+
+1. No GitHub, abra o repositório → **Settings** → **Secrets and variables** →
+   **Actions** → **New repository secret**.
+
+2. Crie o primeiro:
+   - Name: `SUPABASE_DB_URL`
+   - Secret: no Supabase, **Project Settings → Database → Connection string →
+     URI**. Começa com `postgresql://`.
+   - ⚠️ Não é a chave `anon` que já está no projeto. É a senha do banco.
+
+3. Crie o segundo:
+   - Name: `BACKUP_SENHA`
+   - Secret: uma senha **longa** que só você tem (mínimo 16 caracteres; uma
+     frase serve: `cafe-com-pao-na-terca-feira-42`).
+   - 🔑 **Guarde num gerenciador de senhas agora.** Sem ela o backup não abre, e
+     aqui não existe "esqueci minha senha".
+
+4. Vá na aba **Actions** → **Backup do banco** → **Run workflow** para testar.
+   Fica verde em uns 2 minutos.
+
+5. No job que rodou, desça até **Artifacts**, baixe o arquivo
+   `backup-....tar.gz.gpg` e **guarde uma cópia fora do GitHub** (seu
+   computador ou seu Drive). Backup que mora num lugar só não é backup.
+
+**Como saber que deu certo:** o job fica verde e aparece um artefato de mais de
+10 KB. Depois disso ele roda sozinho todo dia às 04:41 da manhã, e o GitHub te
+manda e-mail se algum dia falhar.
+
+**Por que o arquivo é criptografado:** este repositório é público, e no GitHub
+qualquer pessoa com conta consegue baixar artefato de repositório público. O
+backup tem e-mail, telefone, CPF/CNPJ, contratos e financeiro de todos os seus
+clientes — então ele sai cifrado, e o processo se recusa a rodar sem a senha.
+
+Detalhes e o passo a passo da restauração: [`docs/BACKUP-E-RESTAURACAO.md`](BACKUP-E-RESTAURACAO.md).
 
 ---
 
@@ -221,6 +265,7 @@ Tarefa 1.
 | 2 | Montar o banco | Sim | 10 min | supabase.com |
 | 3 | Confirmar seu login | Sim | 2 min | supabase.com |
 | 4 | Subir o site | Sim | 20 min | Hostinger |
+| 5 | **Ligar o backup** | **Sim** | 10 min | github.com |
 | A | E-mail do código | Não | 30 min | resend.com |
 | B | Assistente de IA | Não | 15 min | console.anthropic.com |
 | C | Avisar outros sistemas | Não | 15 min | computador |

@@ -19,7 +19,7 @@ risco em vez de diminuir.
 
 | # | O que | Por quê | Esforço |
 |---|---|---|---|
-| 1 | **Backup do banco** | Hoje **não existe nenhum**. O plano gratuito do Supabase não faz backup automático. | 30 min |
+| 1 | **Backup do banco** — ✅ **feito em 23/12** | Não existia nenhum: o plano gratuito do Supabase não faz backup automático. Montado, com restauração testada de verdade. Falta só você guardar dois segredos no GitHub. Ver [`BACKUP-E-RESTAURACAO.md`](BACKUP-E-RESTAURACAO.md). | 10 min seus |
 | 2 | **Parar de recarregar tudo a cada salvamento** | Medido: 17 MB baixados a cada clique que salva algo. | 1 dia |
 | 3 | **Verificação em duas etapas no login** | Esse login tem contratos, financeiro e contatos de todos os clientes. | meio dia |
 | 4 | **`.gitignore` para arquivos `.env`** | Hoje não tem. A próxima chave que alguém guardar localmente vai parar no GitHub. | 5 min |
