@@ -41,6 +41,8 @@ import type {
   Calendar,
   ClientStatus,
   Client,
+  ClientContact,
+  ClientContactInput,
   CreateClientInput,
   CreatePostInput,
   Database,
@@ -158,6 +160,7 @@ export class LocalStorageService implements DataService {
         parsed.calendars ??= [];
         parsed.posts ??= [];
         parsed.boardStages ??= [];
+        parsed.clientContacts ??= [];
         parsed.deals ??= [];
         parsed.interactions ??= [];
         parsed.crmTasks ??= [];
@@ -267,6 +270,11 @@ export class LocalStorageService implements DataService {
       status: input.status ?? "active",
       active: (input.status ?? "active") === "active",
       segment: input.segment?.trim() || undefined,
+      document: input.document?.trim() || undefined,
+      phone: input.phone?.trim() || undefined,
+      city: input.city?.trim() || undefined,
+      address: input.address?.trim() || undefined,
+      notes: input.notes?.trim() || undefined,
       createdAt: nowISO(),
     };
     const calendar: Calendar = {
@@ -295,6 +303,11 @@ export class LocalStorageService implements DataService {
     if (patch.pinned !== undefined) client.pinned = patch.pinned;
     if (patch.servedSince !== undefined)
       client.servedSince = patch.servedSince || undefined;
+    if (patch.document !== undefined) client.document = patch.document.trim() || undefined;
+    if (patch.phone !== undefined) client.phone = patch.phone.trim() || undefined;
+    if (patch.city !== undefined) client.city = patch.city.trim() || undefined;
+    if (patch.address !== undefined) client.address = patch.address.trim() || undefined;
+    if (patch.notes !== undefined) client.notes = patch.notes.trim() || undefined;
     if (patch.status !== undefined) {
       client.status = patch.status as ClientStatus;
       client.active = patch.status === "active"; // keep the mirror honest
@@ -304,6 +317,89 @@ export class LocalStorageService implements DataService {
   }
 
   // ── Calendars ─────────────────────────────────────────────────
+  // ── Client contacts ───────────────────────────────────────────
+  // Mirrors the two guards migration 021 puts in Postgres, so the demo mode
+  // refuses exactly what the real database refuses.
+  async createClientContact(input: ClientContactInput): Promise<ClientContact> {
+    const db = this.read();
+    if (!db.clients.some((c) => c.id === input.clientId))
+      throw new Error("Cliente não encontrado.");
+    const name = input.name.trim();
+    if (!name) throw new Error("O nome do contato é obrigatório.");
+    if (!input.phone?.trim() && !input.email?.trim())
+      throw new Error("Informe ao menos um telefone ou e-mail para o contato.");
+
+    const contact: ClientContact = {
+      id: uid("cct"),
+      clientId: input.clientId,
+      name,
+      role: input.role?.trim() || undefined,
+      phone: input.phone?.trim() || undefined,
+      email: input.email?.trim() || undefined,
+      isPrimary: input.isPrimary ?? false,
+      source: input.source?.trim() || undefined,
+      collectedAt: input.collectedAt || undefined,
+      lawfulBasis: input.lawfulBasis?.trim() || undefined,
+      createdAt: nowISO(),
+      updatedAt: nowISO(),
+    };
+    const list = db.clientContacts ?? [];
+    // Only one primary per client: promoting one demotes the other, which is
+    // what the unique index does in Postgres.
+    db.clientContacts = [
+      ...(contact.isPrimary
+        ? list.map((c) =>
+            c.clientId === contact.clientId ? { ...c, isPrimary: false } : c,
+          )
+        : list),
+      contact,
+    ];
+    this.write(db);
+    return contact;
+  }
+
+  async updateClientContact(
+    id: string,
+    patch: Partial<Omit<ClientContactInput, "clientId">>,
+  ): Promise<ClientContact> {
+    const db = this.read();
+    const list = db.clientContacts ?? [];
+    const contact = list.find((c) => c.id === id);
+    if (!contact) throw new Error("Contato não encontrado.");
+
+    const next: ClientContact = { ...contact, updatedAt: nowISO() };
+    if (patch.name !== undefined) next.name = patch.name.trim();
+    if (patch.role !== undefined) next.role = patch.role.trim() || undefined;
+    if (patch.phone !== undefined) next.phone = patch.phone.trim() || undefined;
+    if (patch.email !== undefined) next.email = patch.email.trim() || undefined;
+    if (patch.source !== undefined) next.source = patch.source.trim() || undefined;
+    if (patch.collectedAt !== undefined)
+      next.collectedAt = patch.collectedAt || undefined;
+    if (patch.lawfulBasis !== undefined)
+      next.lawfulBasis = patch.lawfulBasis.trim() || undefined;
+    if (patch.isPrimary !== undefined) next.isPrimary = patch.isPrimary;
+
+    if (!next.name) throw new Error("O nome do contato é obrigatório.");
+    if (!next.phone && !next.email)
+      throw new Error("Informe ao menos um telefone ou e-mail para o contato.");
+
+    db.clientContacts = list.map((c) => {
+      if (c.id === id) return next;
+      // Promoting this one demotes any other primary of the same client.
+      if (next.isPrimary && c.clientId === next.clientId && c.isPrimary)
+        return { ...c, isPrimary: false };
+      return c;
+    });
+    this.write(db);
+    return next;
+  }
+
+  async deleteClientContact(id: string): Promise<void> {
+    const db = this.read();
+    db.clientContacts = (db.clientContacts ?? []).filter((c) => c.id !== id);
+    this.write(db);
+  }
+
   async regenerateShareToken(calendarId: string): Promise<Calendar> {
     const db = this.read();
     const calendar = db.calendars.find((c) => c.id === calendarId);

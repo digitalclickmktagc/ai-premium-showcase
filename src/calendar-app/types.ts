@@ -94,7 +94,45 @@ export interface Client {
   pinned?: boolean;
   /** Client since (YYYY-MM-DD). */
   servedSince?: string;
+  /**
+   * CNPJ or CPF, stored as typed (with or without punctuation). The database
+   * checks it has 11 or 14 digits when filled. Single source of truth for
+   * every proposal and contract — see migration 021.
+   */
+  document?: string;
+  /** Contact phone, stored as typed. */
+  phone?: string;
+  city?: string;
+  address?: string;
+  /** Free-text internal notes about the client. Never leaves the admin. */
+  notes?: string;
   createdAt: string;
+}
+
+/**
+ * A person at the client. Replaces retyping name/phone/e-mail into every
+ * proposal, contract and deal. Carries the same LGPD provenance columns the
+ * CRM already uses, so third-party data is traceable from the moment it is
+ * typed.
+ */
+export interface ClientContact {
+  id: string;
+  clientId: string;
+  name: string;
+  /** Job title, e.g. "Sócia", "Gerente de marketing". */
+  role?: string;
+  phone?: string;
+  email?: string;
+  /** Only one per client; the database enforces it. */
+  isPrimary: boolean;
+  /** LGPD: where the contact came from. */
+  source?: string;
+  /** LGPD: when it was collected (YYYY-MM-DD). */
+  collectedAt?: string;
+  /** LGPD: the lawful basis for holding it. */
+  lawfulBasis?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Calendar {
@@ -1176,6 +1214,8 @@ export interface Database {
   approvalCodes?: ApprovalCodeEntry[];
   /** Custom board columns, scoped per calendar. Empty means "use the standard four". */
   boardStages?: BoardStage[];
+  /** People at each client (migração 021). */
+  clientContacts?: ClientContact[];
   /**
    * CRM e orquestrador (specs 09 e 10). As etapas do funil são o conjunto
    * padrão calculado em crm.ts — editá-las não está construído.
@@ -1275,6 +1315,11 @@ export interface CreateClientInput {
   status?: ClientStatus;
   segment?: string;
   active?: boolean;
+  document?: string;
+  phone?: string;
+  city?: string;
+  address?: string;
+  notes?: string;
   /** Optional override for the auto-created calendar name. */
   calendarName?: string;
 }
@@ -1291,7 +1336,18 @@ export type UpdateClientInput = Partial<
     | "segment"
     | "pinned"
     | "servedSince"
+    | "document"
+    | "phone"
+    | "city"
+    | "address"
+    | "notes"
   >
+>;
+
+/** What the client-contact form can set. `clientId` is fixed at creation. */
+export type ClientContactInput = Omit<
+  ClientContact,
+  "id" | "createdAt" | "updatedAt"
 >;
 
 export interface CreatePostInput {

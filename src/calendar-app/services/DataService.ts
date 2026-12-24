@@ -41,6 +41,8 @@ import type {
   MarkedDate,
   Calendar,
   Client,
+  ClientContact,
+  ClientContactInput,
   CreateClientInput,
   CreatePostInput,
   Database,
@@ -95,6 +97,20 @@ export interface DataService {
     input: CreateClientInput,
   ): Promise<{ client: Client; calendar: Calendar }>;
   updateClient(id: string, patch: UpdateClientInput): Promise<Client>;
+
+  // ── Client contacts (migração 021) ────────────────────────────
+  /**
+   * People at the client. The single home for a contact's name, phone and
+   * e-mail: proposals, contracts and deals read from here instead of asking
+   * for the same thing again. Admin-only — a share-token holder never sees
+   * these, and `get_public_calendar` does not return them.
+   */
+  createClientContact(input: ClientContactInput): Promise<ClientContact>;
+  updateClientContact(
+    id: string,
+    patch: Partial<Omit<ClientContactInput, "clientId">>,
+  ): Promise<ClientContact>;
+  deleteClientContact(id: string): Promise<void>;
 
   // ── Calendars ─────────────────────────────────────────────────
   regenerateShareToken(calendarId: string): Promise<Calendar>;

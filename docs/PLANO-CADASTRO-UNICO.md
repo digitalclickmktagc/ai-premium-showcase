@@ -1,6 +1,9 @@
 # Cadastro único e configuração separada — o que encontrei e o que proponho
 
-23/12/2026 · **Nada foi alterado ainda.** Este documento é para você aprovar antes.
+23/12/2026 · Levantamento e plano.
+**24/12/2026 — aprovado:** o titular respondeu "segue com sua leitura" às sete
+dúvidas, então valem as leituras registradas na Parte 1 e na Parte 2. As Etapas
+0 e 1 estão feitas; veja `COMO-CONFERIR-ETAPA-1.md`.
 
 ---
 
@@ -82,10 +85,13 @@ inteiro na configuração, em vez de inventar outro.
 | **Cidade** | só no CRM | **campo novo** na ficha do cliente |
 | **Seus dados (a contratada)** | digitados por extenso em cada contrato | **ficha nova da agência** |
 
-## ⚠️ Duvidosos — preciso da sua decisão
+## ✅ Duvidosos — DECIDIDOS em 24/12/2026
 
-Estes têm nome parecido mas talvez não sejam a mesma coisa. Minha leitura está
-em cada um; me diga se concorda.
+> Todos os seis foram aprovados conforme a minha leitura. O texto abaixo fica
+> como registro do que foi decidido e por quê.
+
+Estes têm nome parecido mas talvez não sejam a mesma coisa. Cada leitura abaixo
+é agora a regra que o código segue.
 
 **1. "Nome do negócio" × "Empresa" × "Nome do cliente"**
 No CRM existem dois campos: o *nome do negócio* (um rótulo seu, tipo "Padaria —
@@ -223,8 +229,8 @@ Você pediu uma de cada vez, com teste no fim de cada uma. É assim:
 
 | Etapa | O que faço | Como você confere | Tamanho |
 |---|---|---|---|
-| **0** | Backup dos dados antes de qualquer migração | Te mando o arquivo e o resultado da restauração de teste | 1 h |
-| **1** | Ficha do cliente completa (CNPJ, telefone, cidade, endereço, contatos) | Abre um cliente: os campos novos estão lá e salvam | 1 dia |
+| **0** ✅ | Backup dos dados antes de qualquer migração | Te mando o arquivo e o resultado da restauração de teste | 1 h |
+| **1** ✅ | Ficha do cliente completa (CNPJ, telefone, cidade, endereço, contatos) | Abre um cliente: os campos novos estão lá e salvam | 1 dia |
 | **2** | Tela de conferência de conflitos + unificação | Você revisa as divergências e decide cada uma | 1 dia |
 | **3** | Preenchimento automático no CRM, proposta, contrato e dossiê | Cria uma proposta para um cliente: vem tudo preenchido | 1–2 dias |
 | **4** | Fotografia no envio/assinatura + aviso de divergência | Assina um contrato, muda o CNPJ da ficha, confere que o contrato não mudou | 1 dia |
@@ -240,12 +246,15 @@ configuração.
 
 ---
 
-# O que eu preciso de você para começar
+# Onde estamos
 
-1. **As seis dúvidas da Parte 1** — principalmente a número 6 (contatos: um ou
-   vários na ficha do cliente).
-2. **Concorda com a fotografia** em contrato assinado e proposta enviada, em vez
-   de puxar sempre da ficha? É o único jeito de atender seus dois pedidos.
-3. **Posso começar pela Etapa 0 e 1?**
+**Etapas 0 e 1: feitas** em 24/12/2026. A ficha do cliente agora guarda
+CNPJ/CPF, telefone, cidade, endereço, observações e a lista de contatos, com as
+travas dentro do próprio banco. Nenhum dado antigo foi movido ou apagado — a
+migração 021 só cria espaço, e isso foi medido, não suposto.
+
+**Próxima: Etapa 2** — a tela de conferência de conflitos, onde os dados que
+hoje estão no CRM são apresentados lado a lado com a ficha e você decide cada
+divergência antes de qualquer gravação.
 
 Tudo continua no ramo de testes. Nada vai para produção sem você validar.

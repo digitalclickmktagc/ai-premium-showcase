@@ -156,3 +156,34 @@ export function safeExternalUrl(raw?: string | null): string | null {
   }
   return SAFE_LINK_SCHEMES.has(url.protocol) ? url.href : null;
 }
+
+/**
+ * Formats a CNPJ (14 digits) or CPF (11 digits) for display. Anything else is
+ * returned as typed — the field accepts a foreign or partial document while it
+ * is being filled in, and the database only refuses it on save.
+ */
+export function formatDocument(raw?: string | null): string {
+  const digits = (raw ?? "").replace(/\D/g, "");
+  if (digits.length === 14)
+    return digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+  if (digits.length === 11)
+    return digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+  return raw ?? "";
+}
+
+/** True when the value is empty or is a well-formed CPF/CNPJ length. */
+export function isDocumentLengthValid(raw?: string | null): boolean {
+  const digits = (raw ?? "").replace(/\D/g, "");
+  return digits.length === 0 || digits.length === 11 || digits.length === 14;
+}
+
+/**
+ * Formats a Brazilian phone number for display: (11) 99999-9999 for a mobile,
+ * (11) 3333-4444 for a landline. Anything else is returned as typed.
+ */
+export function formatPhone(raw?: string | null): string {
+  const digits = (raw ?? "").replace(/\D/g, "");
+  if (digits.length === 11) return digits.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+  if (digits.length === 10) return digits.replace(/^(\d{2})(\d{4})(\d{4})$/, "($1) $2-$3");
+  return raw ?? "";
+}

@@ -42,6 +42,8 @@ import type {
   Proposal,
   Service,
   BoardStage,
+  ClientContact,
+  ClientContactInput,
   Booking,
   BookingPage,
   Calendar,
@@ -96,6 +98,8 @@ interface AppContextValue {
   calendars: Calendar[];
   posts: Post[];
   boardStages: BoardStage[];
+  /** People at each client (migração 021). */
+  clientContacts: ClientContact[];
   automationRules: AutomationRule[];
   deals: Deal[];
   interactions: Interaction[];
@@ -152,6 +156,16 @@ interface AppContextValue {
     input: CreateClientInput,
   ) => Promise<{ client: Client; calendar: Calendar }>;
   updateClient: (id: string, patch: UpdateClientInput) => Promise<Client>;
+  /** Contacts of one client, the primary one first. */
+  contactsForClient: (clientId: string) => ClientContact[];
+  /** The contact a proposal or contract should prefill from. */
+  primaryContact: (clientId: string) => ClientContact | undefined;
+  createClientContact: (input: ClientContactInput) => Promise<ClientContact>;
+  updateClientContact: (
+    id: string,
+    patch: Partial<Omit<ClientContactInput, "clientId">>,
+  ) => Promise<ClientContact>;
+  deleteClientContact: (id: string) => Promise<void>;
   regenerateShareToken: (calendarId: string) => Promise<Calendar>;
 
   // post actions
@@ -299,6 +313,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [automationRules, setAutomationRules] = useState<AutomationRule[]>([]);
   const [boardStages, setBoardStages] = useState<BoardStage[]>([]);
+  const [clientContacts, setClientContacts] = useState<ClientContact[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [crmTasks, setCrmTasks] = useState<CrmTask[]>([]);
@@ -356,6 +371,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPosts(db.posts);
     setAutomationRules(db.automationRules ?? []);
     setBoardStages(db.boardStages ?? []);
+    setClientContacts(db.clientContacts ?? []);
     setDeals(db.deals ?? []);
     setInteractions(db.interactions ?? []);
     setCrmTasks(db.crmTasks ?? []);
@@ -459,6 +475,50 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (calendarId: string) => automationRules.filter((r) => r.calendarId === calendarId),
     [automationRules],
   );
+  const contactsForClient = useCallback(
+    (clientId: string) =>
+      clientContacts
+        .filter((c) => c.clientId === clientId)
+        // Primary first, then alphabetical: the prefill reads [0].
+        .sort((a, b) =>
+          a.isPrimary === b.isPrimary
+            ? a.name.localeCompare(b.name, "pt-BR")
+            : a.isPrimary
+              ? -1
+              : 1,
+        ),
+    [clientContacts],
+  );
+  const primaryContact = useCallback(
+    (clientId: string) =>
+      clientContacts.find((c) => c.clientId === clientId && c.isPrimary) ??
+      contactsForClient(clientId)[0],
+    [clientContacts, contactsForClient],
+  );
+  const createClientContact = useCallback(
+    async (input: ClientContactInput) => {
+      const contact = await service.createClientContact(input);
+      await refresh();
+      return contact;
+    },
+    [service, refresh],
+  );
+  const updateClientContactFn = useCallback(
+    async (id: string, patch: Partial<Omit<ClientContactInput, "clientId">>) => {
+      const contact = await service.updateClientContact(id, patch);
+      await refresh();
+      return contact;
+    },
+    [service, refresh],
+  );
+  const deleteClientContact = useCallback(
+    async (id: string) => {
+      await service.deleteClientContact(id);
+      await refresh();
+    },
+    [service, refresh],
+  );
+
   const stagesForCalendar = useCallback(
     (calendarId: string) =>
       boardStages
@@ -485,6 +545,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPosts([]);
     setAutomationRules([]);
     setBoardStages([]);
+    setClientContacts([]);
     setDeals([]);
     setInteractions([]);
     setCrmTasks([]);
@@ -1586,6 +1647,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     logout,
     createClient,
     updateClient,
+    clientContacts,
+    contactsForClient,
+    primaryContact,
+    createClientContact,
+    updateClientContact: updateClientContactFn,
+    deleteClientContact,
     regenerateShareToken,
     createPost,
     updatePost,

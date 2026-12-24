@@ -107,7 +107,8 @@ describe("SupabaseService — authenticated reads", () => {
     mockFetch([{ body: [] }]);
     await svc.getDatabase();
 
-    expect(calls).toHaveLength(39);
+    // 40 since migração 021 added client_contact to the first load.
+    expect(calls).toHaveLength(40);
     for (const c of calls) {
       expect(c.headers.apikey).toBe(KEY);
       expect(c.headers.Authorization).toBe("Bearer user-access-token");
@@ -117,6 +118,7 @@ describe("SupabaseService — authenticated reads", () => {
       `${URL}/rest/v1/calendars?select=*`,
       `${URL}/rest/v1/posts?select=*`,
       `${URL}/rest/v1/board_stage?select=*&order=position.asc`,
+      `${URL}/rest/v1/client_contact?select=*&order=name.asc`,
       `${URL}/rest/v1/automation_rule?select=*&order=created_at.asc`,
       `${URL}/rest/v1/appointment?select=*&order=starts_at.asc`,
       `${URL}/rest/v1/booking?select=*&order=starts_at.asc`,
@@ -164,6 +166,7 @@ describe("SupabaseService — authenticated reads", () => {
       calendars: [],
       posts: [],
       boardStages: [],
+      clientContacts: [],
       automationRules: [],
       appointments: [],
       bookings: [],

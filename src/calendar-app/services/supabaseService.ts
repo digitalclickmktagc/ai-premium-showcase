@@ -52,6 +52,8 @@ import type {
   MarkedDate,
   Calendar,
   Client,
+  ClientContact,
+  ClientContactInput,
   CreateClientInput,
   CreatePostInput,
   Database,
@@ -105,7 +107,51 @@ const toClient = (r: any): Client => ({
   segment: r.segment ?? undefined,
   pinned: r.pinned ?? false,
   servedSince: r.served_since ?? undefined,
+  document: r.document ?? undefined,
+  phone: r.phone ?? undefined,
+  city: r.city ?? undefined,
+  address: r.address ?? undefined,
+  notes: r.notes ?? undefined,
   createdAt: r.created_at,
+});
+/**
+ * Turns a contact into the row shape PostgREST expects. On a patch only the
+ * keys actually present are sent, so an untouched field is never cleared.
+ */
+const clientContactRow = (
+  input: Partial<ClientContactInput>,
+  opts: { partial?: boolean } = {},
+): Record<string, unknown> => {
+  const row: Record<string, unknown> = {};
+  const put = (key: string, value: string | undefined) => {
+    if (!opts.partial || value !== undefined) row[key] = value?.trim() || null;
+  };
+  if (input.clientId !== undefined) row.client_id = input.clientId;
+  if (input.name !== undefined) row.name = input.name.trim();
+  put("role", input.role);
+  put("phone", input.phone);
+  put("email", input.email);
+  put("source", input.source);
+  put("lawful_basis", input.lawfulBasis);
+  if (!opts.partial || input.collectedAt !== undefined)
+    row.collected_at = input.collectedAt || null;
+  if (!opts.partial || input.isPrimary !== undefined)
+    row.is_primary = input.isPrimary ?? false;
+  return row;
+};
+const toClientContact = (r: any): ClientContact => ({
+  id: r.id,
+  clientId: r.client_id,
+  name: r.name,
+  role: r.role ?? undefined,
+  phone: r.phone ?? undefined,
+  email: r.email ?? undefined,
+  isPrimary: r.is_primary ?? false,
+  source: r.source ?? undefined,
+  collectedAt: r.collected_at ?? undefined,
+  lawfulBasis: r.lawful_basis ?? undefined,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
 });
 const toCalendar = (r: any): Calendar => ({
   id: r.id,
@@ -887,6 +933,7 @@ export class SupabaseService implements DataService {
         calendars: [],
         posts: [],
         boardStages: [],
+        clientContacts: [],
         automationRules: [],
         appointments: [],
         bookings: [],
@@ -925,6 +972,7 @@ export class SupabaseService implements DataService {
       calendars,
       posts,
       stages,
+      clientContactRows,
       rules,
       appointments,
       bookings,
@@ -965,6 +1013,9 @@ export class SupabaseService implements DataService {
         this.rest<any[]>("calendars?select=*"),
         this.rest<any[]>("posts?select=*"),
         this.rest<any[]>("board_stage?select=*&order=position.asc"),
+        // Small, bounded and needed by every screen that names a client,
+        // so it travels with the first load.
+        this.rest<any[]>("client_contact?select=*&order=name.asc"),
         // Rules are small and bounded, so they travel with the first load. The
         // execution log does not: it only grows, and is fetched on demand.
         this.rest<any[]>("automation_rule?select=*&order=created_at.asc"),
@@ -1009,6 +1060,7 @@ export class SupabaseService implements DataService {
       calendars: calendars.map(toCalendar),
       posts: posts.map(toPost),
       boardStages: stages.map(toStage),
+      clientContacts: clientContactRows.map(toClientContact),
       automationRules: rules.map(toRule),
       appointments: appointments.map(toAppointment),
       bookings: bookings.map(toBooking),
@@ -1087,6 +1139,11 @@ export class SupabaseService implements DataService {
         status: input.status ?? "active",
         active: (input.status ?? "active") === "active",
         segment: input.segment?.trim() || null,
+        document: input.document?.trim() || null,
+        phone: input.phone?.trim() || null,
+        city: input.city?.trim() || null,
+        address: input.address?.trim() || null,
+        notes: input.notes?.trim() || null,
       }),
     });
     const [calRow] = await this.rest<any[]>("calendars", {
@@ -1111,6 +1168,11 @@ export class SupabaseService implements DataService {
     if (patch.segment !== undefined) row.segment = patch.segment.trim() || null;
     if (patch.pinned !== undefined) row.pinned = patch.pinned;
     if (patch.servedSince !== undefined) row.served_since = patch.servedSince || null;
+    if (patch.document !== undefined) row.document = patch.document.trim() || null;
+    if (patch.phone !== undefined) row.phone = patch.phone.trim() || null;
+    if (patch.city !== undefined) row.city = patch.city.trim() || null;
+    if (patch.address !== undefined) row.address = patch.address.trim() || null;
+    if (patch.notes !== undefined) row.notes = patch.notes.trim() || null;
     if (patch.status !== undefined) {
       row.status = patch.status;
       row.active = patch.status === "active";
@@ -1121,6 +1183,43 @@ export class SupabaseService implements DataService {
       body: JSON.stringify(row),
     });
     return toClient(updated);
+  }
+
+  // ── Client contacts ───────────────────────────────────────────
+  // Table `client_contact`, admin-only (RLS in 021_ficha_do_cliente.sql).
+  // Two guards live in the database, not here: a contact needs a phone or an
+  // e-mail, and only one contact per client can be the primary one. Letting
+  // Postgres refuse is the point — no screen can get around it.
+  async createClientContact(input: ClientContactInput): Promise<ClientContact> {
+    const [row] = await this.rest<any[]>("client_contact", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(clientContactRow(input)),
+    });
+    return toClientContact(row);
+  }
+
+  async updateClientContact(
+    id: string,
+    patch: Partial<Omit<ClientContactInput, "clientId">>,
+  ): Promise<ClientContact> {
+    const row = clientContactRow(patch, { partial: true });
+    const [updated] = await this.rest<any[]>(
+      `client_contact?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(row),
+      },
+    );
+    if (!updated) throw new Error("Contato não encontrado.");
+    return toClientContact(updated);
+  }
+
+  async deleteClientContact(id: string): Promise<void> {
+    await this.rest<unknown>(`client_contact?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
   }
 
   async regenerateShareToken(calendarId: string): Promise<Calendar> {

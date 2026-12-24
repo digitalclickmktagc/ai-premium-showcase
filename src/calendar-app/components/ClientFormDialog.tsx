@@ -21,7 +21,15 @@ import {
 import { cn } from "@/lib/utils";
 import type { Client, ClientStatus } from "../types";
 import { CLIENT_STATUS_LABEL, canTransition, normalizeStatus } from "../health";
-import { CLIENT_COLORS, randomClientColor } from "../utils";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  CLIENT_COLORS,
+  formatDocument,
+  formatPhone,
+  isDocumentLengthValid,
+  randomClientColor,
+} from "../utils";
+import ClientContactsEditor from "./ClientContactsEditor";
 import { useApp } from "../store/AppProvider";
 
 export default function ClientFormDialog({
@@ -45,6 +53,11 @@ export default function ClientFormDialog({
   const [logoUrl, setLogoUrl] = useState("");
   const [status, setStatus] = useState<ClientStatus>("active");
   const [segment, setSegment] = useState("");
+  const [document, setDocument] = useState("");
+  const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [address, setAddress] = useState("");
+  const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -56,11 +69,22 @@ export default function ClientFormDialog({
     setLogoUrl(client?.logoUrl ?? "");
     setStatus(client ? normalizeStatus(client) : "active");
     setSegment(client?.segment ?? "");
+    setDocument(client?.document ?? "");
+    setPhone(client?.phone ?? "");
+    setCity(client?.city ?? "");
+    setAddress(client?.address ?? "");
+    setNotes(client?.notes ?? "");
   }, [open, client]);
 
   const submit = async () => {
     if (!name.trim()) {
       toast.error("Informe o nome do cliente.");
+      return;
+    }
+    // The database refuses anything that is not 11 or 14 digits, so say it here
+    // instead of letting the save fail with a Postgres error.
+    if (!isDocumentLengthValid(document)) {
+      toast.error("CNPJ precisa de 14 dígitos e CPF de 11. Confira o número.");
       return;
     }
     setSaving(true);
@@ -74,6 +98,11 @@ export default function ClientFormDialog({
           logoUrl,
           status,
           segment,
+          document,
+          phone,
+          city,
+          address,
+          notes,
         });
         toast.success("Cliente atualizado.");
         onOpenChange(false);
@@ -86,6 +115,11 @@ export default function ClientFormDialog({
           logoUrl,
           status,
           segment,
+          document,
+          phone,
+          city,
+          address,
+          notes,
         });
         toast.success("Cliente e calendário criados.");
         onOpenChange(false);
@@ -100,7 +134,7 @@ export default function ClientFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-display">
             {isEdit ? "Editar cliente" : "Novo cliente"}
@@ -132,6 +166,56 @@ export default function ClientFormDialog({
               onChange={(e) => setHandle(e.target.value)}
               placeholder="Ex.: @auroracafe"
             />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="client-document">CNPJ / CPF</Label>
+              <Input
+                id="client-document"
+                value={document}
+                onChange={(e) => setDocument(e.target.value)}
+                onBlur={() => setDocument((v) => formatDocument(v))}
+                placeholder="00.000.000/0000-00"
+                inputMode="numeric"
+                aria-invalid={!isDocumentLengthValid(document)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Digitado aqui, aparece sozinho em proposta e contrato.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="client-phone">Telefone</Label>
+              <Input
+                id="client-phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                onBlur={() => setPhone((v) => formatPhone(v))}
+                placeholder="(11) 99999-9999"
+                inputMode="tel"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="client-city">Cidade</Label>
+              <Input
+                id="client-city"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="Ex.: Campinas"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="client-address">Endereço</Label>
+              <Input
+                id="client-address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Rua, número, bairro"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -218,6 +302,32 @@ export default function ClientFormDialog({
                 </SelectContent>
               </Select>
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="client-notes">Observações internas</Label>
+            <Textarea
+              id="client-notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="O que a equipe precisa saber sobre este cliente."
+              rows={3}
+            />
+            <p className="text-xs text-muted-foreground">
+              Só a agência vê. Nunca aparece na visão do cliente.
+            </p>
+          </div>
+
+          <div className="border-t border-border pt-4">
+            {isEdit && client ? (
+              <ClientContactsEditor clientId={client.id} />
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">Contatos:</span> crie o
+                cliente primeiro. Depois é só reabrir esta ficha para adicionar quem fala
+                pela empresa — nome, cargo, telefone e e-mail.
+              </p>
+            )}
           </div>
         </div>
 
