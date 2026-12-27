@@ -6,12 +6,12 @@ Fonte da verdade: `DESIGN.md` na raiz.
 | Etapa | Estado | Quando |
 |---|---|---|
 | 1 · Diagnóstico | ✅ concluída | 27/12/2026 |
-| 2 · Fundação (tokens, fontes, tema) | ⬜ a fazer | — |
+| 2 · Fundação (tokens, fontes, tema) | ✅ concluída | 27/12/2026 |
 | 3 · Componentes base | ⬜ a fazer | — |
 | 4 · Telas | ⬜ a fazer | — |
 | 5 · Revisão final | ⬜ a fazer | — |
 
-**Próximo comando:** `/ds-2-fundacao`
+**Próximo comando:** `/ds-3-componentes`
 
 ---
 
@@ -200,3 +200,134 @@ sugere:
 - Nenhum emoji usado como ícone.
 - Anel de foco visível por teclado já implementado.
 - Textos da interface já em português do Brasil.
+
+
+---
+
+# Etapa 2 — Fundação
+
+## O que foi feito
+
+| Item | Onde |
+|---|---|
+| Tokens de cor das §2, §4 e §5, nos dois temas | `src/index.css` |
+| Tokens ligados ao Tailwind, sem remover nada | `tailwind.config.ts` |
+| Fonte Outfit (títulos) + Inter (interface), `display=swap` | `index.html`, `src/index.css` |
+| Seletor de tema com Claro, Escuro e Sistema | `src/calendar-app/theme.tsx` |
+| Tema aplicado antes do React montar | `index.html` |
+| Escala tipográfica da §3 como classes | `src/index.css` |
+| `prefers-reduced-motion` respeitado (§5) | `src/index.css` |
+
+## Como usar os tokens
+
+**Cores** — classes novas do Tailwind, que funcionam nos dois temas sozinhas:
+
+| Classe | É o quê |
+|---|---|
+| `bg-brand` `text-brand` `border-brand` | roxo `#8338EC` |
+| `bg-brand-soft` `text-brand-hover` | roxo suave e roxo de hover |
+| `bg-orange` `bg-orange-soft` | laranja `#FB5607`, no máximo 3% da tela |
+| `bg-surface` `bg-surface-hover` `bg-surface-subtle` | card, hover, fundo da área |
+| `text-ink` `text-ink-muted` `text-ink-faint` | texto, secundário, fraco |
+| `border-border-strong` | borda forte |
+| `text-success` `text-warning` `text-error` | semânticas |
+
+Aceitam opacidade: `bg-success/12` é a "versão suave para fundo de badge" que a §2
+pede, sem precisar de um token extra.
+
+As classes antigas do shadcn (`bg-card`, `text-muted-foreground`, `border-border`…)
+**continuam funcionando** e agora apontam para os valores do DESIGN.md. Por isso
+o sistema inteiro mudou de cor sem nenhum componente ter sido editado.
+
+**Tipografia** — `ds-display`, `ds-h1`, `ds-h2`, `ds-h3`, `ds-body`, `ds-small`,
+`ds-label` e `ds-num` (números alinhados em coluna).
+
+**Forma e movimento** — `rounded-lg` = 10px (cards), `rounded-md` = 8px,
+`rounded-sm` = 6px (inputs, botões, badges), `rounded-modal` = 14px.
+`shadow-float` é a única sombra permitida, só em elemento flutuante.
+`duration-fast` = 120ms e `duration-DEFAULT` = 160ms.
+
+## Decisões tomadas nesta etapa
+
+**Os tokens vivem em `body.calendar-route`, não em `:root`.** O skill pedia
+`:root` para o claro. Mas `:root` é da página de apresentação, que é escura por
+desenho — pôr o tema claro ali deixaria a landing branca. Os dois blocos novos
+são `body.calendar-route[data-theme="light"]` e `[data-theme="dark"]`. Foi o
+plano de menor risco que a Etapa 1 já tinha previsto, e está verificado: a
+landing continua com fundo preto, raio de 12px e seus tokens de brilho e
+gradiente intactos.
+
+**O tema escuro deixou de ser preto puro.** Antes caía no `:root` (`#000000`),
+que a §2 proíbe. Agora é `#0E0B16`.
+
+**Nada foi removido.** Os tokens `--glow-*`, `--glass-*` e `--gradient-*`
+continuam onde estavam, porque a landing os usa. Limpar o painel deles é
+trabalho das etapas 3 e 4.
+
+**As 38 telas que usam `.font-display` não foram editadas.** Dentro do painel,
+`.font-display` e `.font-bricolage` passam a resolver para Outfit. Uma regra de
+CSS no lugar de 38 arquivos mexidos.
+
+**O seletor continua um botão do tamanho de um ícone**, agora abrindo um menu
+com as três opções. Assim os três lugares que já o usavam — rodapé do menu,
+login e visão do cliente — não precisaram de nenhuma alteração.
+
+## Achados que ficam para as próximas etapas
+
+### 1. O DESIGN.md se contradiz no contraste — decisão sua, na Etapa 3
+
+A §2 manda contraste mínimo de 4.5:1 em todo texto, e ao mesmo tempo fixa cores
+que não alcançam isso no tema claro. Medido:
+
+| Par | Medido | Mínimo |
+|---|---|---|
+| Aviso `#F59E0B` como texto no fundo claro | **2.0:1** | 4.5:1 |
+| Sucesso `#16A34A` como texto no fundo claro | **3.07:1** | 4.5:1 |
+| Texto fraco `#8C86A0` no fundo claro | **3.24:1** | 4.5:1 |
+| Erro `#DC2626` no fundo claro | **4.49:1** | 4.5:1 |
+| Texto fraco `#7F779B` no card escuro | **4.31:1** | 4.5:1 |
+| Roxo claro `#A06BF2` sobre roxo suave escuro | **4.34:1** | 4.5:1 |
+
+Em badge suave de 12%, como a §2 descreve, o tema claro piora: sucesso cai para
+2.7:1 e aviso para 1.83:1.
+
+**Nada disso está quebrado hoje**, porque esses nomes de token são novos e
+nenhum componente os usa ainda — as telas seguem com `text-amber-600` e
+parecidos. Guardei os valores exatos do DESIGN.md em vez de inventar outros.
+Na Etapa 3, quando os badges forem estilizados, é preciso escolher: manter o
+hex do guia e perder o contraste, ou escurecer sucesso e aviso **só no tema
+claro**. Recomendo escurecer.
+
+O que já foi verificado como seguro: branco sobre o vermelho de ação destrutiva
+dá **4.83:1**, e esse par já está em uso.
+
+### 2. O filtro truncado que o próprio guia cita
+
+A §6 diz "nunca truncar o texto principal" e dá como exemplo "Ativos e…". Esse
+texto truncado existe de verdade na tela de clientes. É conserto de componente,
+Etapa 3.
+
+### 3. Ainda pendentes do DESIGN.md
+
+- 29 gradientes, 21 brilhos e 15 usos de vidro no painel (etapas 3 e 4).
+- 73 `rounded-full` a conferir um a um (etapas 3 e 4).
+- 151 cores de paleta do Tailwind (`text-amber-600`…) a trocar por tokens.
+- 79 hex nos arquivos de regra: 8 valores que resolvem quase tudo (Etapa 5).
+- Aviso de ambiente de teste ainda é pílula amarela chamativa (Etapa 3).
+- Largura do menu em 288px, onde o guia pede 232px — **aparência, então vale**;
+  o agrupamento é que está dispensado.
+
+## Como foi verificado
+
+- **24 tokens conferidos no navegador**, nos dois temas: todos batem o hex do
+  DESIGN.md exatamente. (Com arredondamento inteiro de HSL o roxo saía
+  `#8236EC`; passou a ter uma casa decimal e agora é `#8338EC`.)
+- **Seletor de tema**: as três opções aparecem, "Sistema" vem marcada, escolher
+  Escuro grava `dark`, e ao recarregar o `data-theme` já está certo **antes do
+  React montar** — sem piscar. Voltar para Sistema grava `system` e resolve
+  conforme o sistema operacional.
+- **Página de apresentação intocada**: sem `calendar-route`, fundo preto, raio
+  de 12px, tokens de brilho e gradiente presentes.
+- **64 telas** (16 rotas × 2 temas × computador e celular): **0 erros de
+  JavaScript, 0 vazamentos laterais**.
+- **749 testes passando**, `tsc` e `eslint` limpos, `vite build` ok.

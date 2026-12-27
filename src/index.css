@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -711,33 +711,128 @@ body.calendar-route [aria-disabled="true"] {
 body.calendar-route[data-theme="light"] {
   /* Badge text is mixed toward this, so it darkens on light backgrounds. */
   --badge-ink: #000000;
-  --background: 240 20% 98%;
-  --foreground: 240 10% 12%;
 
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 12%;
+  /* DESIGN.md §2 — neutros do tema claro */
+  --bg: 0 0% 100%; /* #FFFFFF */
+  --bg-subtle: 252 38.5% 97.5%; /* #F7F6FB */
+  --surface: 0 0% 100%; /* #FFFFFF */
+  --surface-hover: 253.3 39.1% 95.5%; /* #F1EFF8 */
+  --border-strong: 253.6 26.2% 83.5%; /* #CFCAE0 */
+  --text: 260 24% 9.8%; /* #17131F */
+  --text-muted: 253.3 13.3% 39.8%; /* #5E5873 */
+  --text-faint: 253.8 12% 57.6%; /* #8C86A0 */
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 12%;
+  /* DESIGN.md §2 — marca */
+  --brand: 265 82.6% 57.3%; /* #8338EC */
+  --brand-hover: 265.3 67.8% 50%; /* #7229D6 */
+  --brand-soft: 264 83.3% 95.3%; /* #F1E9FD */
+  --accent-orange: 19.4 96.8% 50.6%; /* #FB5607 */
+  --accent-orange-soft: 18.5 100% 94.9%; /* #FFEDE5 */
 
-  --primary: 271 76% 50%;
+  /* DESIGN.md §2 — semânticas */
+  --success: 142.1 76.2% 36.3%; /* #16A34A */
+  --warning: 37.7 92.1% 50.2%; /* #F59E0B */
+  --error: 0 72.2% 50.6%; /* #DC2626 */
+
+  /* DESIGN.md §4 — sombra só em elemento flutuante */
+  --shadow-float: 0 8px 24px rgba(14, 11, 22, 0.12);
+
+  /* Tokens do shadcn, agora apontando para os valores do DESIGN.md. */
+  --background: var(--bg-subtle);
+  --foreground: var(--text);
+
+  --card: var(--surface);
+  --card-foreground: var(--text);
+
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+
+  --primary: var(--brand);
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 240 6% 95%;
-  --secondary-foreground: 240 6% 20%;
+  --secondary: var(--surface-hover);
+  --secondary-foreground: var(--text);
 
-  --muted: 240 6% 95%;
-  --muted-foreground: 240 4% 42%;
+  --muted: var(--surface-hover);
+  --muted-foreground: var(--text-muted);
 
-  --accent: 271 76% 50%;
-  --accent-foreground: 0 0% 100%;
+  /* Item ativo e hover: fundo roxo suave com texto roxo (DESIGN.md §6),
+     no lugar do roxo sólido que havia antes. */
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand-hover);
 
-  --destructive: 0 72% 48%;
+  --destructive: var(--error);
   --destructive-foreground: 0 0% 100%;
 
-  --border: 240 6% 88%;
-  --input: 240 6% 86%;
-  --ring: 271 76% 50%;
+  --border: 253.8 30.2% 91.6%; /* #E6E3F0 */
+  --input: var(--border-strong);
+  --ring: var(--brand);
+
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+/* ─────────────────────────────────────────────
+   Editorial Calendar — tema escuro (DESIGN.md §2)
+   Antes o escuro caía no :root, que é da página de apresentação e usa preto
+   puro. O DESIGN.md proíbe preto puro: o fundo aqui é #0E0B16.
+───────────────────────────────────────────── */
+body.calendar-route[data-theme="dark"] {
+  --badge-ink: #ffffff;
+
+  /* DESIGN.md §2 — neutros do tema escuro, nunca preto puro */
+  --bg: 256.4 33.3% 6.5%; /* #0E0B16 */
+  --bg-subtle: 252.9 31.8% 8.6%; /* #120F1D */
+  --surface: 250.4 37.7% 12%; /* #17132A */
+  --surface-hover: 250.3 36.7% 15.5%; /* #1E1936 */
+  --border-strong: 249.5 29.7% 29%; /* #3B3460 */
+  --text: 253.3 47.4% 96.3%; /* #F3F1FA */
+  --text-muted: 253.5 22.3% 72.7%; /* #B1AAC9 */
+  --text-faint: 253.3 15.3% 53.7%; /* #7F779B */
+
+  /* DESIGN.md §2 — marca */
+  --brand: 265 82.6% 57.3%; /* #8338EC */
+  --brand-hover: 263.6 83.9% 68.4%; /* #A06BF2 */
+  --brand-soft: 259.1 46.5% 19.8%; /* #2A1B4A */
+  --accent-orange: 19.4 96.8% 50.6%; /* #FB5607 */
+  --accent-orange-soft: 18.6 56.8% 14.5%; /* #3A1D10 */
+
+  /* DESIGN.md §2 — semânticas */
+  --success: 142.1 76.2% 36.3%; /* #16A34A */
+  --warning: 37.7 92.1% 50.2%; /* #F59E0B */
+  --error: 0 72.2% 50.6%; /* #DC2626 */
+
+  /* DESIGN.md §4 — sombra só em elemento flutuante */
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  /* Tokens do shadcn, agora apontando para os valores do DESIGN.md. */
+  --background: var(--bg);
+  --foreground: var(--text);
+
+  --card: var(--surface);
+  --card-foreground: var(--text);
+
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+
+  --primary: var(--brand);
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: var(--surface-hover);
+  --secondary-foreground: var(--text);
+
+  --muted: var(--surface-hover);
+  --muted-foreground: var(--text-muted);
+
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand-hover);
+
+  --destructive: var(--error);
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 250.9 31.4% 20.6%; /* #2A2445 */
+  --input: var(--border-strong);
+  --ring: var(--brand);
 
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
@@ -778,4 +873,105 @@ body.calendar-route .ec-draggable {
 }
 body.calendar-route.ec-dragging .ec-draggable {
   touch-action: none;
+}
+
+
+/* ─────────────────────────────────────────────
+   DESIGN.md — fundação (Etapa 2)
+   Tudo aqui vive dentro de body.calendar-route, para que a página de
+   apresentação continue exatamente como está. Nada foi removido dos tokens
+   antigos (--glow-*, --glass-*, --gradient-*): a landing ainda os usa.
+───────────────────────────────────────────── */
+
+/* §3 — fontes. Outfit nos títulos, Inter na interface.
+   O app usa .font-display e .font-bricolage em 38 arquivos; em vez de editar
+   todos, as duas classes passam a resolver para Outfit dentro do painel. */
+body.calendar-route {
+  --font-title: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* §4 — raios: 6px em input/botão/badge, 10px em card/painel, 14px em modal.
+     O shadcn deriva md e sm de --radius, então 10px vira 8px e 6px. */
+  --radius: 0.625rem;
+  --radius-modal: 0.875rem;
+
+  /* §5 — movimento: 120–180ms, só cor, opacidade, borda e posição pequena. */
+  --motion-fast: 120ms;
+  --motion: 160ms;
+  --motion-ease: ease-out;
+
+  font-family: var(--font-ui);
+}
+
+body.calendar-route .font-display,
+body.calendar-route .font-bricolage,
+body.calendar-route h1,
+body.calendar-route h2,
+body.calendar-route h3 {
+  font-family: var(--font-title);
+}
+
+/* §3 — escala tipográfica. Use estas classes em vez de tamanhos soltos. */
+body.calendar-route .ds-display {
+  font-family: var(--font-title);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+body.calendar-route .ds-h1 {
+  font-family: var(--font-title);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+body.calendar-route .ds-h2 {
+  font-family: var(--font-title);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+}
+body.calendar-route .ds-h3 {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+body.calendar-route .ds-body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+body.calendar-route .ds-small {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  color: hsl(var(--text-muted));
+}
+body.calendar-route .ds-label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+/* §3 — números de tabela e métrica alinham em colunas. */
+body.calendar-route .ds-num {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* §5 — respeitar quem pediu menos movimento no sistema operacional.
+   Vale para o site inteiro: é acessibilidade, não estética de uma tela. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

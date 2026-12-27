@@ -17,6 +17,9 @@ export default {
         display: ['Bricolage Grotesque', 'sans-serif'],
         body: ['Inter', 'sans-serif'],
         bricolage: ['Bricolage Grotesque', 'sans-serif'],
+        // DESIGN.md §3. As três acima continuam porque a landing page as usa.
+        title: ['Outfit', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        ui: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -52,11 +55,46 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // ── DESIGN.md §2. Nomes novos; nenhum dos acima foi alterado.
+        brand: {
+          DEFAULT: "hsl(var(--brand) / <alpha-value>)",
+          hover: "hsl(var(--brand-hover) / <alpha-value>)",
+          soft: "hsl(var(--brand-soft) / <alpha-value>)",
+        },
+        orange: {
+          DEFAULT: "hsl(var(--accent-orange) / <alpha-value>)",
+          soft: "hsl(var(--accent-orange-soft) / <alpha-value>)",
+        },
+        surface: {
+          DEFAULT: "hsl(var(--surface) / <alpha-value>)",
+          hover: "hsl(var(--surface-hover) / <alpha-value>)",
+          subtle: "hsl(var(--bg-subtle) / <alpha-value>)",
+        },
+        ink: {
+          DEFAULT: "hsl(var(--text) / <alpha-value>)",
+          muted: "hsl(var(--text-muted) / <alpha-value>)",
+          faint: "hsl(var(--text-faint) / <alpha-value>)",
+        },
+        "border-strong": "hsl(var(--border-strong) / <alpha-value>)",
+        success: "hsl(var(--success) / <alpha-value>)",
+        warning: "hsl(var(--warning) / <alpha-value>)",
+        error: "hsl(var(--error) / <alpha-value>)",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // DESIGN.md §4: 14px em modal.
+        modal: "var(--radius-modal)",
+      },
+      boxShadow: {
+        // DESIGN.md §4: sombra só em elemento flutuante, suave e neutra.
+        float: "var(--shadow-float)",
+      },
+      transitionDuration: {
+        // DESIGN.md §5: 120–180ms.
+        fast: "var(--motion-fast)",
+        DEFAULT: "var(--motion)",
       },
       keyframes: {
         "accordion-down": {
