@@ -12,8 +12,12 @@
 > mostra como seu sistema é por dentro. Eu não consigo trocar isso daqui; você
 > muda na própria página do artefato, no claude.ai.
 
-> **Se a tela parecer a de antes:** atualize forçado (Ctrl+Shift+R, ou
-> Cmd+Shift+R no Mac). O navegador guarda a versão anterior.
+> **Se a tela parecer a de antes, ou vier em branco:** atualize forçado
+> (Ctrl+Shift+R, ou Cmd+Shift+R no Mac). O navegador guarda a versão anterior.
+
+> **Os endereços têm `#`.** Esta hospedagem só aceita rotas depois do `#`, por
+> isso o painel fica em `.../#/app` e as Configurações em
+> `.../#/app/configuracoes`. Navegando pelo menu lateral isso é automático.
 
 ---
 
