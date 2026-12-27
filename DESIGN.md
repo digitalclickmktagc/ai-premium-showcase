@@ -2,6 +2,9 @@
 
 Guia de design para o Claude Code. Leia este arquivo inteiro antes de gerar ou alterar qualquer tela, componente ou CSS. Em caso de dúvida, siga o que está aqui, não o que seria o "padrão".
 
+## Escopo: só aparência
+Este design system define APENAS o visual: cores, tipografia, espaçamento, raios, bordas, sombras, ícones, movimento, layout e textos de interface. Ele NÃO decide arquitetura, estrutura de pastas, stack, bibliotecas, nomes de funções, lógica, estado, rotas, banco de dados, autenticação, testes nem estilo de código. Nesses pontos, continue seguindo o padrão que o projeto já usa e as instruções normais do usuário. Se uma mudança visual exigir mexer em lógica, pare e pergunte antes. Em conflito entre este guia e o que o usuário pedir na conversa, vale o pedido do usuário.
+
 ## 1. Personalidade
 
 Tech preciso, moderno, calmo. A interface parece uma ferramenta profissional de trabalho, não um template. Roxo é a identidade. Branco no tema claro, preto arroxeado no tema escuro. Laranja aparece só como toque raro de energia, inspirado na paleta de referência (roxo + laranja + grafite).
