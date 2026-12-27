@@ -92,7 +92,7 @@ export default function PostViewDialog({
   open,
   onOpenChange,
   post,
-  accentColor = "#8b5cf6",
+  accentColor = "#8338EC",
   token,
   maskedEmail,
   onDecided,

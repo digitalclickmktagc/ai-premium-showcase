@@ -1201,7 +1201,7 @@ export class SupabaseService implements DataService {
       headers: { Prefer: "return=representation" },
       body: JSON.stringify({
         name,
-        color: input.color ?? "#8b5cf6",
+        color: input.color ?? "#8338EC",
         logo_url: input.logoUrl?.trim() || null,
         handle: input.handle?.trim() || null,
         email: input.email?.trim() || null,

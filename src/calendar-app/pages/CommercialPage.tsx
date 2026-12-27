@@ -460,7 +460,7 @@ export default function CommercialPage() {
                   >
                     <span
                       className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: s.color ?? "#8b5cf6" }}
+                      style={{ backgroundColor: s.color ?? "#8338EC" }}
                     />
                     <button
                       type="button"

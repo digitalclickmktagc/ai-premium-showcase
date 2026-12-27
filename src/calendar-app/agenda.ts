@@ -50,11 +50,11 @@ export interface AgendaItem {
 }
 
 const KIND_COLOR: Record<AgendaItemKind, string> = {
-  appointment: "#8b5cf6",
-  post: "#3b82f6",
-  approval: "#f59e0b",
-  booking: "#14b8a6",
-  marked_date: "#94a3b8",
+  appointment: "hsl(var(--brand))",
+  post: "hsl(var(--info))",
+  approval: "hsl(var(--warning))",
+  booking: "hsl(var(--success))",
+  marked_date: "hsl(var(--text-faint))",
 };
 
 export function kindColor(kind: AgendaItemKind): string {

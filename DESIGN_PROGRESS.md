@@ -274,32 +274,67 @@ login e visão do cliente — não precisaram de nenhuma alteração.
 
 ## Achados que ficam para as próximas etapas
 
-### 1. O DESIGN.md se contradiz no contraste — decisão sua, na Etapa 3
+### 1. Contraste — resolvido, com uma correção do que eu havia medido
 
-A §2 manda contraste mínimo de 4.5:1 em todo texto, e ao mesmo tempo fixa cores
-que não alcançam isso no tema claro. Medido:
+**Correção.** A primeira medição desta etapa estava errada. Eu comparei a cor
+crua com o fundo da página, mas não é assim que o app desenha um badge:
+`toneStyles()` mistura a cor a 16% no fundo e escreve o texto a 62% misturado
+com `--badge-ink`. Medido como o navegador realmente pinta, o guia está quase
+todo correto:
 
-| Par | Medido | Mínimo |
+| Token | Badge no claro | Badge no escuro |
 |---|---|---|
-| Aviso `#F59E0B` como texto no fundo claro | **2.0:1** | 4.5:1 |
-| Sucesso `#16A34A` como texto no fundo claro | **3.07:1** | 4.5:1 |
-| Texto fraco `#8C86A0` no fundo claro | **3.24:1** | 4.5:1 |
-| Erro `#DC2626` no fundo claro | **4.49:1** | 4.5:1 |
-| Texto fraco `#7F779B` no card escuro | **4.31:1** | 4.5:1 |
-| Roxo claro `#A06BF2` sobre roxo suave escuro | **4.34:1** | 4.5:1 |
+| `--success` `#16A34A` | **6,01:1** | 7,21:1 |
+| `--error` `#DC2626` | **7,44:1** | 5,71:1 |
+| `--brand` `#8338EC` | 8,22:1 | 5,65:1 |
 
-Em badge suave de 12%, como a §2 descreve, o tema claro piora: sucesso cai para
-2.7:1 e aviso para 1.83:1.
+O número de 3,07:1 que relatei para o verde não existia. Só um token ficava
+mesmo abaixo do mínimo.
 
-**Nada disso está quebrado hoje**, porque esses nomes de token são novos e
-nenhum componente os usa ainda — as telas seguem com `text-amber-600` e
-parecidos. Guardei os valores exatos do DESIGN.md em vez de inventar outros.
-Na Etapa 3, quando os badges forem estilizados, é preciso escolher: manter o
-hex do guia e perder o contraste, ou escurecer sucesso e aviso **só no tema
-claro**. Recomendo escurecer.
+**O que foi ajustado**, sempre pelo mínimo e mantendo matiz e saturação do guia:
 
-O que já foi verificado como seguro: branco sobre o vermelho de ação destrutiva
-dá **4.83:1**, e esse par já está em uso.
+| Token | Guia | Agora | Antes → depois |
+|---|---|---|---|
+| `--warning` (claro) | `#F59E0B` | `#E09009` | 4,27 → **5,15:1** |
+| `--text-faint` (claro) | `#8C86A0` | `#6F6985` | 3,24 → **4,84:1** |
+| `--text-faint` (escuro) | `#7F779B` | `#8780A1` | 4,31 → **4,84:1** |
+| `--brand-hover` (escuro) | `#A06BF2` | `#A877F3` | 4,34 → **4,87:1** |
+
+`--success` e `--error` ficaram **exatamente** como o guia pede.
+
+**Token novo: `--info`.** A §2 diz "Info: roxo" e não dá o hex. Sem ele, os
+estados azuis (proposta enviada, contrato gerado, negócio frio) teriam de virar
+o mesmo roxo de outro estado da mesma lista, e dois status ficariam idênticos.
+`--info` é o mesmo matiz da marca num passo diferente: `#5411B1` no claro,
+`#B181F3` no escuro.
+
+**Resultado medido no navegador:** os 8 tokens semânticos, nos 2 temas,
+**16 de 16 passam em 4,5:1**.
+
+### 1b. Cores fora da paleta — todas eliminadas
+
+Eram 79 hex soltos. Hoje são **zero fora da paleta**.
+
+A regra que apareceu durante o trabalho, e que vale daqui em diante:
+
+- **Tabela de consulta por status** (status, aprovação, financeiro, contrato,
+  proposta, saúde, feriado, agenda, temperatura do CRM) → pode usar token
+  (`hsl(var(--success))`), e passa a acompanhar o tema sozinha. Foram 44 trocas.
+- **Cor gravada no banco ou que vai para um `<input type="color">`** (cor de
+  identidade do cliente, cor de coluna do quadro) → **tem de continuar hex de
+  verdade**. Um token ali faria o seletor cair para preto e poderia gravar
+  `#000000` por cima da cor do cliente. Essas foram para o hex do guia.
+
+Cheguei a trocar as cores de cliente do `seed.ts` por tokens e **desfiz** ao
+descobrir esse seletor.
+
+`CLIENT_COLORS` foi realinhada: as cinco primeiras são as do DESIGN.md
+(`#8338EC`, `#FB5607`, `#16A34A`, `#F59E0B`, `#DC2626`) e as outras cinco
+completam a escala na mesma família (saturação 84%, claridade 49%), porque cor
+de cliente é escala categórica e o guia só tem cinco matizes.
+
+O verde que estava na tela era `#22c55e`, que não existe no guia. Agora é
+`#16A34A`.
 
 ### 2. O filtro truncado que o próprio guia cita
 
@@ -312,7 +347,7 @@ Etapa 3.
 - 29 gradientes, 21 brilhos e 15 usos de vidro no painel (etapas 3 e 4).
 - 73 `rounded-full` a conferir um a um (etapas 3 e 4).
 - 151 cores de paleta do Tailwind (`text-amber-600`…) a trocar por tokens.
-- 79 hex nos arquivos de regra: 8 valores que resolvem quase tudo (Etapa 5).
+- ~~79 hex nos arquivos de regra~~ — **feito**, ver 1b acima.
 - Aviso de ambiente de teste ainda é pílula amarela chamativa (Etapa 3).
 - Largura do menu em 288px, onde o guia pede 232px — **aparência, então vale**;
   o agrupamento é que está dispensado.
@@ -330,4 +365,8 @@ Etapa 3.
   de 12px, tokens de brilho e gradiente presentes.
 - **64 telas** (16 rotas × 2 temas × computador e celular): **0 erros de
   JavaScript, 0 vazamentos laterais**.
+- **Seletor de cor do cliente**: abre com `#8338ec` e 10 amostras em hex
+  válido — a prova de que nenhum token vazou para um campo que não aceita.
+- **8 tokens semânticos × 2 temas**: 16 de 16 passam em 4,5:1, medidos a partir
+  do valor que o próprio navegador resolveu.
 - **749 testes passando**, `tsc` e `eslint` limpos, `vite build` ok.

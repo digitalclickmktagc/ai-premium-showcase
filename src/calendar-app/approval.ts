@@ -22,31 +22,31 @@ export const APPROVAL_CONFIG: Record<ApprovalState, ApprovalStateConfig> = {
   none: {
     value: "none",
     label: "Não enviado",
-    color: "#94a3b8",
+    color: "hsl(var(--text-faint))",
     badgeClass: "bg-slate-500/15 text-slate-200 border border-slate-400/30",
   },
   pending: {
     value: "pending",
     label: "Aguardando cliente",
-    color: "#a855f7",
+    color: "hsl(var(--brand))",
     badgeClass: "bg-purple-500/15 text-purple-200 border border-purple-400/30",
   },
   approved: {
     value: "approved",
     label: "Aprovado",
-    color: "#22c55e",
+    color: "hsl(var(--success))",
     badgeClass: "bg-emerald-500/15 text-emerald-200 border border-emerald-400/30",
   },
   changes: {
     value: "changes",
     label: "Ajuste solicitado",
-    color: "#f59e0b",
+    color: "hsl(var(--warning))",
     badgeClass: "bg-amber-500/15 text-amber-200 border border-amber-400/30",
   },
   rejected: {
     value: "rejected",
     label: "Reprovado",
-    color: "#ef4444",
+    color: "hsl(var(--error))",
     badgeClass: "bg-rose-500/15 text-rose-200 border border-rose-400/30",
   },
 };

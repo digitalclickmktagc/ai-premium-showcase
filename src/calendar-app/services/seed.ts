@@ -25,7 +25,7 @@ export function buildSeed(): Database {
   const aurora = {
     id: uid("cli"),
     name: "Aurora Café",
-    color: "#f97316",
+    color: "#FB5607",
     handle: "@auroracafe",
     email: "contato@auroracafe.com.br",
     status: "active" as const,
@@ -40,7 +40,7 @@ export function buildSeed(): Database {
   const lumina = {
     id: uid("cli"),
     name: "Lumina Studio",
-    color: "#8b5cf6",
+    color: "#8338EC",
     handle: "@luminastudio",
     status: "active" as const,
     active: true,
@@ -50,7 +50,7 @@ export function buildSeed(): Database {
   const vitta = {
     id: uid("cli"),
     name: "Vitta Fit",
-    color: "#22c55e",
+    color: "#16A34A",
     handle: "@vittafit",
     status: "paused" as const,
     active: false,

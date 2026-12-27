@@ -720,7 +720,7 @@ body.calendar-route[data-theme="light"] {
   --border-strong: 253.6 26.2% 83.5%; /* #CFCAE0 */
   --text: 260 24% 9.8%; /* #17131F */
   --text-muted: 253.3 13.3% 39.8%; /* #5E5873 */
-  --text-faint: 253.8 12% 57.6%; /* #8C86A0 */
+  --text-faint: 252.9 11.8% 46.7%; /* #6F6985 — §2 pede #8C86A0, que dá 3.24:1 como texto */
 
   /* DESIGN.md §2 — marca */
   --brand: 265 82.6% 57.3%; /* #8338EC */
@@ -731,8 +731,9 @@ body.calendar-route[data-theme="light"] {
 
   /* DESIGN.md §2 — semânticas */
   --success: 142.1 76.2% 36.3%; /* #16A34A */
-  --warning: 37.7 92.1% 50.2%; /* #F59E0B */
+  --warning: 37.7 92.3% 45.7%; /* #E09009 — §2 pede #F59E0B, que dá 4.27:1 em badge */
   --error: 0 72.2% 50.6%; /* #DC2626 */
+  --info: 265.1 82.5% 38%; /* #5411B1 — §2 diz "Info: roxo" e não dá o hex */
 
   /* DESIGN.md §4 — sombra só em elemento flutuante */
   --shadow-float: 0 8px 24px rgba(14, 11, 22, 0.12);
@@ -788,11 +789,11 @@ body.calendar-route[data-theme="dark"] {
   --border-strong: 249.5 29.7% 29%; /* #3B3460 */
   --text: 253.3 47.4% 96.3%; /* #F3F1FA */
   --text-muted: 253.5 22.3% 72.7%; /* #B1AAC9 */
-  --text-faint: 253.3 15.3% 53.7%; /* #7F779B */
+  --text-faint: 252.7 14.9% 56.7%; /* #8780A1 — §2 pede #7F779B, que dá 4.31:1 como texto */
 
   /* DESIGN.md §2 — marca */
   --brand: 265 82.6% 57.3%; /* #8338EC */
-  --brand-hover: 263.6 83.9% 68.4%; /* #A06BF2 */
+  --brand-hover: 263.7 83.8% 71%; /* #A877F3 — §2 pede #A06BF2, que dá 4.34:1 sobre o roxo suave */
   --brand-soft: 259.1 46.5% 19.8%; /* #2A1B4A */
   --accent-orange: 19.4 96.8% 50.6%; /* #FB5607 */
   --accent-orange-soft: 18.6 56.8% 14.5%; /* #3A1D10 */
@@ -801,6 +802,7 @@ body.calendar-route[data-theme="dark"] {
   --success: 142.1 76.2% 36.3%; /* #16A34A */
   --warning: 37.7 92.1% 50.2%; /* #F59E0B */
   --error: 0 72.2% 50.6%; /* #DC2626 */
+  --info: 265.3 82.6% 72.9%; /* #B181F3 — §2 diz "Info: roxo" e não dá o hex */
 
   /* DESIGN.md §4 — sombra só em elemento flutuante */
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);

@@ -19,11 +19,11 @@ export type MarkedCategory =
   | "Data comemorativa";
 
 const COLOR: Record<MarkedCategory, string> = {
-  "Feriado nacional": "#ef4444",
-  "Feriado DF": "#f97316",
-  "Ponto facultativo": "#a78bfa",
-  "Data comercial": "#22c55e",
-  "Data comemorativa": "#38bdf8",
+  "Feriado nacional": "hsl(var(--error))",
+  "Feriado DF": "hsl(var(--accent-orange))",
+  "Ponto facultativo": "hsl(var(--brand))",
+  "Data comercial": "hsl(var(--success))",
+  "Data comemorativa": "hsl(var(--info))",
 };
 
 /** Easter Sunday, anonymous Gregorian algorithm. */

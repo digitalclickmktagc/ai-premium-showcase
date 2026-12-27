@@ -27,9 +27,9 @@ export function temperatureOf(score = 0): Temperature {
 }
 
 export const TEMPERATURE_COLOR: Record<Temperature, string> = {
-  quente: "#ef4444",
-  morno: "#f59e0b",
-  frio: "#38bdf8",
+  quente: "hsl(var(--error))",
+  morno: "hsl(var(--warning))",
+  frio: "hsl(var(--info))",
 };
 
 /** The default funnels, as the spec describes them. */

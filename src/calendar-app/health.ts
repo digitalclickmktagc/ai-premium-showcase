@@ -106,9 +106,9 @@ export function clientHealth(
 
 /** Colour band for the score, so the list reads at a glance. */
 export function healthTone(value: number): { label: string; color: string } {
-  if (value >= 80) return { label: "Saudável", color: "#22c55e" };
-  if (value >= 50) return { label: "Atenção", color: "#f59e0b" };
-  return { label: "Crítico", color: "#ef4444" };
+  if (value >= 80) return { label: "Saudável", color: "hsl(var(--success))" };
+  if (value >= 50) return { label: "Atenção", color: "hsl(var(--warning))" };
+  return { label: "Crítico", color: "hsl(var(--error))" };
 }
 
 // ── Lifecycle ────────────────────────────────────────────────

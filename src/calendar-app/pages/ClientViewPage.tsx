@@ -45,7 +45,7 @@ export default function ClientViewPage() {
     void reload();
   }, [reload]);
 
-  const accent = view?.client.color ?? "#8b5cf6";
+  const accent = view?.client.color ?? "#8338EC";
 
   const posts = useMemo(() => view?.posts ?? [], [view]);
 

@@ -207,13 +207,13 @@ export const PROPOSAL_STATUS_LABEL: Record<ProposalStatus, string> = {
 };
 
 export const PROPOSAL_STATUS_COLOR: Record<ProposalStatus, string> = {
-  rascunho: "#94a3b8",
-  enviada: "#3b82f6",
-  ajuste_pedido: "#f59e0b",
-  aceita: "#22c55e",
-  recusada: "#ef4444",
-  vencida: "#a855f7",
-  arquivada: "#64748b",
+  rascunho: "hsl(var(--text-faint))",
+  enviada: "hsl(var(--info))",
+  ajuste_pedido: "hsl(var(--warning))",
+  aceita: "hsl(var(--success))",
+  recusada: "hsl(var(--error))",
+  vencida: "hsl(var(--brand))",
+  arquivada: "hsl(var(--text-muted))",
 };
 
 export function validateService(

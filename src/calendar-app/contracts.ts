@@ -37,13 +37,13 @@ export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
 };
 
 export const CONTRACT_STATUS_COLOR: Record<ContractStatus, string> = {
-  rascunho: "#94a3b8",
-  gerado: "#38bdf8",
-  aguardando_partes: "#f59e0b",
-  parcialmente_assinado: "#a855f7",
-  vigente: "#22c55e",
-  encerrado: "#64748b",
-  cancelado: "#ef4444",
+  rascunho: "hsl(var(--text-faint))",
+  gerado: "hsl(var(--info))",
+  aguardando_partes: "hsl(var(--warning))",
+  parcialmente_assinado: "hsl(var(--brand))",
+  vigente: "hsl(var(--success))",
+  encerrado: "hsl(var(--text-muted))",
+  cancelado: "hsl(var(--error))",
 };
 
 /** SHA-256 of the text, hex. The evidence the whole model rests on. */

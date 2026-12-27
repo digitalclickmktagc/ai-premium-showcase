@@ -84,16 +84,20 @@ export function formatMonthTitle(date: Date): string {
 
 /** A pleasant default palette for new clients. */
 export const CLIENT_COLORS = [
-  "#8b5cf6", // violet
-  "#ec4899", // pink
-  "#06b6d4", // cyan
-  "#f97316", // orange
-  "#22c55e", // green
-  "#eab308", // yellow
-  "#ef4444", // red
-  "#3b82f6", // blue
-  "#14b8a6", // teal
-  "#a855f7", // purple
+  // Cores de identidade de cliente. Precisam ser hex de verdade: vão para um
+  // <input type="color"> e são gravadas no banco, onde um token CSS não vale.
+  // As cinco primeiras são as do DESIGN.md §2; as outras completam a escala
+  // categórica na mesma família de saturação e claridade.
+  "#8338EC", // roxo da marca
+  "#FB5607", // laranja
+  "#16A34A", // verde
+  "#F59E0B", // âmbar
+  "#DC2626", // vermelho
+  "#E6147D", // rosa
+  "#14C3E6", // ciano
+  "#146BE6", // azul
+  "#14E6B1", // verde-azulado
+  "#B114E6", // roxo profundo
 ];
 
 export function randomClientColor(): string {

@@ -24,31 +24,31 @@ export const STATUS_CONFIG: Record<PostStatus, StatusConfig> = {
   todo: {
     value: "todo",
     label: "A Fazer",
-    color: "#94a3b8", // slate-400
+    color: "hsl(var(--text-faint))", // slate-400
     badgeClass: "bg-slate-500/15 text-slate-200 border border-slate-400/30",
   },
   done: {
     value: "done",
     label: "Feito",
-    color: "#3b82f6", // blue-500
+    color: "hsl(var(--info))", // blue-500
     badgeClass: "bg-blue-500/15 text-blue-200 border border-blue-400/30",
   },
   published: {
     value: "published",
     label: "Publicado",
-    color: "#22c55e", // green-500
+    color: "hsl(var(--success))", // green-500
     badgeClass: "bg-emerald-500/15 text-emerald-200 border border-emerald-400/30",
   },
   rescheduled: {
     value: "rescheduled",
     label: "Reagendado",
-    color: "#f59e0b", // amber-500
+    color: "hsl(var(--warning))", // amber-500
     badgeClass: "bg-amber-500/15 text-amber-200 border border-amber-400/30",
   },
   deleted: {
     value: "deleted",
     label: "Deletado",
-    color: "#ef4444", // red-500
+    color: "hsl(var(--error))", // red-500
     badgeClass: "bg-rose-500/15 text-rose-200 border border-rose-400/30",
     muted: true,
   },

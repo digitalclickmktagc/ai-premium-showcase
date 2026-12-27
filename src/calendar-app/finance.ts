@@ -39,10 +39,10 @@ export const STATUS_LABEL: Record<EntryStatus, string> = {
 };
 
 export const STATUS_COLOR: Record<EntryStatus, string> = {
-  previsto: "#94a3b8",
-  pendente: "#f59e0b",
-  liquidado: "#22c55e",
-  cancelado: "#64748b",
+  previsto: "hsl(var(--text-faint))",
+  pendente: "hsl(var(--warning))",
+  liquidado: "hsl(var(--success))",
+  cancelado: "hsl(var(--text-muted))",
 };
 
 // ── Dates ────────────────────────────────────────────────────

@@ -36,7 +36,7 @@ function sortDayPosts(posts: Post[]): Post[] {
 export default function MonthGrid({
   month,
   posts,
-  accentColor = "#8b5cf6",
+  accentColor = "#8338EC",
   readOnly,
   onPostClick,
   onDayClick,
