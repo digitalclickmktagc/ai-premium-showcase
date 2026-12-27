@@ -22,6 +22,7 @@ import DossierPage from "./calendar-app/pages/DossierPage";
 import ProjectsPage from "./calendar-app/pages/ProjectsPage";
 import ToolsPage from "./calendar-app/pages/ToolsPage";
 import FormsPage from "./calendar-app/pages/FormsPage";
+import ConciliacaoPage from "./calendar-app/pages/ConciliacaoPage";
 import IntegrationsPage from "./calendar-app/pages/IntegrationsPage";
 import AssessmentPage from "./calendar-app/pages/AssessmentPage";
 import PublicFormPage from "./calendar-app/pages/PublicFormPage";
@@ -83,6 +84,14 @@ const AdminApp = () => (
           element={
             <RequireAuth>
               <FormsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="conferencia"
+          element={
+            <RequireAuth>
+              <ConciliacaoPage />
             </RequireAuth>
           }
         />

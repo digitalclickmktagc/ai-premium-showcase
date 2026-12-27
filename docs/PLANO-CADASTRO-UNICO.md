@@ -3,7 +3,8 @@
 23/12/2026 · Levantamento e plano.
 **24/12/2026 — aprovado:** o titular respondeu "segue com sua leitura" às sete
 dúvidas, então valem as leituras registradas na Parte 1 e na Parte 2. As Etapas
-0 e 1 estão feitas; veja `COMO-CONFERIR-ETAPA-1.md`.
+0, 1 e 2 estão feitas; veja `COMO-CONFERIR-ETAPA-1.md` e
+`COMO-CONFERIR-ETAPA-2.md`.
 
 ---
 
@@ -231,7 +232,7 @@ Você pediu uma de cada vez, com teste no fim de cada uma. É assim:
 |---|---|---|---|
 | **0** ✅ | Backup dos dados antes de qualquer migração | Te mando o arquivo e o resultado da restauração de teste | 1 h |
 | **1** ✅ | Ficha do cliente completa (CNPJ, telefone, cidade, endereço, contatos) | Abre um cliente: os campos novos estão lá e salvam | 1 dia |
-| **2** | Tela de conferência de conflitos + unificação | Você revisa as divergências e decide cada uma | 1 dia |
+| **2** ✅ | Tela de conferência de conflitos + unificação | Você revisa as divergências e decide cada uma | 1 dia |
 | **3** | Preenchimento automático no CRM, proposta, contrato e dossiê | Cria uma proposta para um cliente: vem tudo preenchido | 1–2 dias |
 | **4** | Fotografia no envio/assinatura + aviso de divergência | Assina um contrato, muda o CNPJ da ficha, confere que o contrato não mudou | 1 dia |
 | **5** | Ficha da sua agência | Digita seus dados uma vez; o contrato seguinte já vem com eles | meio dia |
@@ -248,13 +249,19 @@ configuração.
 
 # Onde estamos
 
-**Etapas 0 e 1: feitas** em 24/12/2026. A ficha do cliente agora guarda
+**Etapas 0, 1 e 2: feitas.**
+
+A Etapa 2, em 27/12/2026, entregou a tela **Conferência**: o que o CRM sabe de
+cada cliente, lado a lado com a ficha, com lacuna pré-selecionada, divergência
+travando o salvamento até você decidir, e confirmação antes de gravar. O CRM
+não é alterado — conferido nos dados depois de aplicar, não só na tela.
+
+**Etapa 1: feita** em 24/12/2026. A ficha do cliente agora guarda
 CNPJ/CPF, telefone, cidade, endereço, observações e a lista de contatos, com as
 travas dentro do próprio banco. Nenhum dado antigo foi movido ou apagado — a
 migração 021 só cria espaço, e isso foi medido, não suposto.
 
-**Próxima: Etapa 2** — a tela de conferência de conflitos, onde os dados que
-hoje estão no CRM são apresentados lado a lado com a ficha e você decide cada
-divergência antes de qualquer gravação.
+**Próxima: Etapa 3** — o preenchimento automático de verdade: CRM, proposta,
+contrato e dossiê passam a buscar o dado na ficha em vez de pedir de novo.
 
 Tudo continua no ramo de testes. Nada vai para produção sem você validar.

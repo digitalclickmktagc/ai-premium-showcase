@@ -30,6 +30,10 @@ export function buildSeed(): Database {
     status: "active" as const,
     active: true,
     segment: "Alimentação",
+    // A cidade aqui diverge de propósito da cidade do negócio no CRM, para a
+    // tela de Conferência ter um caso real de "os dois preenchidos e
+    // diferentes" além dos campos simplesmente vazios.
+    city: "Campinas",
     createdAt: iso,
   };
   const lumina = {
@@ -523,6 +527,39 @@ export function buildSeed(): Database {
           source: "indicação de cliente",
           collectedAt: iso,
           lawfulBasis: "legítimo interesse",
+        },
+      ],
+      createdAt: iso,
+      updatedAt: iso,
+    },
+    {
+      // Negócio já ganho e ligado ao cliente: é o que alimenta a tela de
+      // Conferência. O CNPJ e o contato existem aqui e não na ficha; a cidade
+      // existe nos dois e não bate.
+      id: uid("deal"),
+      phase: "oportunidade" as const,
+      stageId: "stage:oportunidade:6",
+      name: "Aurora Café — renovação anual",
+      company: "Aurora Café",
+      document: "12.345.678/0001-90",
+      segment: "Alimentação",
+      city: "São Paulo",
+      origin: "indicação",
+      clientId: aurora.id,
+      recurringValue: 180000,
+      oneOffValue: 0,
+      status: "ganho" as const,
+      contacts: [
+        {
+          id: uid("ctt"),
+          name: "Joana Ribeiro",
+          role: "Sócia",
+          email: "joana@auroracafe.com.br",
+          phone: "11988887777",
+          primary: true,
+          source: "reunião de renovação",
+          collectedAt: iso,
+          lawfulBasis: "execução de contrato",
         },
       ],
       createdAt: iso,

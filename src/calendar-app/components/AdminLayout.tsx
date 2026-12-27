@@ -13,6 +13,7 @@ import {
   ListChecks,
   Sun,
   Target,
+  Merge,
   Wrench,
   Wallet,
   LayoutGrid,
@@ -38,7 +39,7 @@ function NavContent({
 }: {
   activeClientId?: string;
   /** Which top-level area is open, for pages that are not a client. */
-  section?: "hoje" | "pauta" | "ideias" | "dossie" | "projetos" | "ferramentas" | "formularios" | "integracoes" | "analise" | "agenda" | "comercial" | "financeiro" | "crm";
+  section?: "hoje" | "pauta" | "ideias" | "dossie" | "projetos" | "ferramentas" | "formularios" | "integracoes" | "analise" | "agenda" | "comercial" | "financeiro" | "crm" | "conciliacao";
   onNavigate?: () => void;
   onNewClient: () => void;
 }) {
@@ -166,6 +167,12 @@ function NavContent({
 
         <NavGroup label="Ferramentas" />
         <NavButton
+          icon={<Merge className="h-4 w-4" />}
+          label="Conferência"
+          active={section === "conciliacao"}
+          onClick={() => go("/app/conferencia")}
+        />
+        <NavButton
           icon={<Wrench className="h-4 w-4" />}
           label="Ferramentas"
           active={section === "ferramentas"}
@@ -269,7 +276,7 @@ export default function AdminLayout({
 }: {
   children: ReactNode;
   activeClientId?: string;
-  section?: "hoje" | "pauta" | "ideias" | "dossie" | "projetos" | "ferramentas" | "formularios" | "integracoes" | "analise" | "agenda" | "comercial" | "financeiro" | "crm";
+  section?: "hoje" | "pauta" | "ideias" | "dossie" | "projetos" | "ferramentas" | "formularios" | "integracoes" | "analise" | "agenda" | "comercial" | "financeiro" | "crm" | "conciliacao";
   title?: string;
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
