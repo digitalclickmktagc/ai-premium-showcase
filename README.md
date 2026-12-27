@@ -20,6 +20,7 @@ Documentação:
 | [`docs/AVALIACAO-FINAL.md`](docs/AVALIACAO-FINAL.md) | O que existe, o que ficou de fora e por quê, e a varredura de botões e rolagem. |
 | [`docs/PUBLICAR.md`](docs/PUBLICAR.md) | O passo a passo técnico de publicação, com os comandos. |
 | [`docs/PLANO-CADASTRO-UNICO.md`](docs/PLANO-CADASTRO-UNICO.md) | Cadastro único e configuração separada: o que existe hoje, os campos a unificar, os duvidosos e o plano em 9 etapas. Aprovado em 24/12; as 9 etapas feitas. |
+| [`docs/ROTEIRO-DE-CONFERENCIA.md`](docs/ROTEIRO-DE-CONFERENCIA.md) | **Comece por aqui.** As nove etapas conferidas numa volta de 10 minutos, com caixas para marcar. |
 | [`docs/COMO-CONFERIR-ETAPA-1.md`](docs/COMO-CONFERIR-ETAPA-1.md) | Ficha do cliente completa: o que mudou, como conferir na tela, o que ainda não faz e o que foi testado. |
 | [`docs/COMO-CONFERIR-ETAPA-2.md`](docs/COMO-CONFERIR-ETAPA-2.md) | Tela de conferência de conflitos: como ela decide o que é igual, o que trava o salvamento e como conferir na tela. |
 | [`docs/COMO-CONFERIR-ETAPA-3.md`](docs/COMO-CONFERIR-ETAPA-3.md) | Preenchimento automático do contrato a partir da ficha, e por que o CRM mostra sem copiar. |
