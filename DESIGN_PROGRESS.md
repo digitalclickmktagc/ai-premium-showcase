@@ -370,3 +370,45 @@ Etapa 3.
 - **8 tokens semânticos × 2 temas**: 16 de 16 passam em 4,5:1, medidos a partir
   do valor que o próprio navegador resolveu.
 - **749 testes passando**, `tsc` e `eslint` limpos, `vite build` ok.
+
+
+---
+
+## Nota do usuário depois da Etapa 2: "a estética ainda segue o mesmo padrão"
+
+Observação correta, e medida. A Etapa 2 **não podia** mudar a aparência, por
+dois motivos:
+
+**1. A paleta antiga já era quase a nova.** Distância de cor entre o antes e o
+depois (escala de 0 a 441):
+
+| Token | Antes | Agora | Distância |
+|---|---|---|---|
+| fundo | `#F9F9FB` | `#F7F6FB` | 4 |
+| texto | `#1C1C22` | `#17131F` | 11 |
+| card | `#FFFFFF` | `#FFFFFF` | 0 |
+| roxo | `#831FE0` | `#8338EC` | 28 |
+| borda | `#DFDFE2` | `#E6E3F0` | 16 |
+
+O projeto já era roxo sobre quase-branco. Trocar os tokens foi acerto de
+precisão, não mudança de identidade.
+
+**2. O skill da Etapa 2 proíbe tocar em componente e tela** — e é exatamente
+aí que mora a aparência:
+
+| O que define o visual | Quantidade | Etapa |
+|---|---|---|
+| Tamanhos de texto soltos (`text-[13px]`) | **284** | 3 e 4 |
+| Classes de cor do Tailwind nos componentes | **151** | 3 e 4 |
+| `rounded-xl` de 12px (guia pede 10 e 6) | **91** | 3 |
+| `rounded-full` (guia: nada de pílula em tudo) | **73** | 3 |
+| `shadow-*` (guia: borda fina, não sombra) | 5 | 3 |
+| Gradientes no painel | 2 | 3 e 4 |
+| Classes `ds-h1`, `ds-body`… criadas na Etapa 2 | **0 em uso** | 3 e 4 |
+
+As oito classes de tipografia existem e **nenhuma está aplicada**. A escala da
+§3 (24/32, 18/26, 14/22) é provavelmente a mudança mais visível de todas, e ela
+só entra quando os componentes forem tocados.
+
+**Sugestão do próprio DESIGN.md (§11):** antes de aplicar no sistema todo,
+refazer **uma** tela — ele sugere "Todos os clientes" — e comparar com a atual.
