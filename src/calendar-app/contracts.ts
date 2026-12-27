@@ -84,6 +84,10 @@ export const TEMPLATE_VARIABLES = [
   "cliente.nome",
   "cliente.documento",
   "cliente.email",
+  // Etapa 3: vêm da ficha do cliente, sem redigitar.
+  "cliente.telefone",
+  "cliente.cidade",
+  "cliente.endereco",
   "agencia.nome",
   "agencia.documento",
   "servicos",

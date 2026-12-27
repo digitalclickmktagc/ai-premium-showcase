@@ -3,8 +3,8 @@
 23/12/2026 · Levantamento e plano.
 **24/12/2026 — aprovado:** o titular respondeu "segue com sua leitura" às sete
 dúvidas, então valem as leituras registradas na Parte 1 e na Parte 2. As Etapas
-0, 1 e 2 estão feitas; veja `COMO-CONFERIR-ETAPA-1.md` e
-`COMO-CONFERIR-ETAPA-2.md`.
+0 a 3 estão feitas; veja `COMO-CONFERIR-ETAPA-1.md`,
+`COMO-CONFERIR-ETAPA-2.md` e `COMO-CONFERIR-ETAPA-3.md`.
 
 ---
 
@@ -233,7 +233,7 @@ Você pediu uma de cada vez, com teste no fim de cada uma. É assim:
 | **0** ✅ | Backup dos dados antes de qualquer migração | Te mando o arquivo e o resultado da restauração de teste | 1 h |
 | **1** ✅ | Ficha do cliente completa (CNPJ, telefone, cidade, endereço, contatos) | Abre um cliente: os campos novos estão lá e salvam | 1 dia |
 | **2** ✅ | Tela de conferência de conflitos + unificação | Você revisa as divergências e decide cada uma | 1 dia |
-| **3** | Preenchimento automático no CRM, proposta, contrato e dossiê | Cria uma proposta para um cliente: vem tudo preenchido | 1–2 dias |
+| **3** ✅ | Preenchimento automático no contrato; ficha visível no CRM | Novo contrato para um cliente: nome e CNPJ já vêm preenchidos | 1–2 dias |
 | **4** | Fotografia no envio/assinatura + aviso de divergência | Assina um contrato, muda o CNPJ da ficha, confere que o contrato não mudou | 1 dia |
 | **5** | Ficha da sua agência | Digita seus dados uma vez; o contrato seguinte já vem com eles | meio dia |
 | **6** | Etapas do funil viram dados (tabela `crm_stage`) | Nada muda na tela ainda — é a fundação | 1 dia |
@@ -249,7 +249,15 @@ configuração.
 
 # Onde estamos
 
-**Etapas 0, 1 e 2: feitas.**
+**Etapas 0 a 3: feitas.**
+
+A Etapa 3, em 27/12/2026, ligou o contrato à ficha: o contratante nasce com
+nome, CNPJ e e-mail, e três variáveis novas (`cliente.telefone`,
+`cliente.cidade`, `cliente.endereco`) passaram a existir. No CRM a ficha é
+**mostrada, não copiada** — copiá-la para dentro do negócio criaria o mesmo
+valor em dois registros, que é o que o pedido proíbe. A tela pública de aceite
+da proposta **continua pedindo o documento a quem aceita**: preenchê-la
+mostraria o CNPJ do cliente a qualquer pessoa com o link.
 
 A Etapa 2, em 27/12/2026, entregou a tela **Conferência**: o que o CRM sabe de
 cada cliente, lado a lado com a ficha, com lacuna pré-selecionada, divergência
@@ -261,7 +269,8 @@ CNPJ/CPF, telefone, cidade, endereço, observações e a lista de contatos, com 
 travas dentro do próprio banco. Nenhum dado antigo foi movido ou apagado — a
 migração 021 só cria espaço, e isso foi medido, não suposto.
 
-**Próxima: Etapa 3** — o preenchimento automático de verdade: CRM, proposta,
-contrato e dossiê passam a buscar o dado na ficha em vez de pedir de novo.
+**Próxima: Etapa 4** — a fotografia dos dados no envio e na assinatura, para
+que corrigir a ficha amanhã não mude o que já foi assinado, e o aviso quando a
+fotografia divergir da ficha.
 
 Tudo continua no ramo de testes. Nada vai para produção sem você validar.

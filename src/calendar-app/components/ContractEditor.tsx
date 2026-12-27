@@ -33,6 +33,7 @@ import { BILLING_LABEL, proposalTotals } from "../proposals";
 import { formatMoney } from "../money";
 import { shareToken, shareUrl, todayISO, uid } from "../utils";
 import { useApp } from "../store/AppProvider";
+import { dadosDoCliente, faltaNaFicha, preencherVazios } from "../ficha";
 
 const ROLES: PartyRole[] = ["contratante", "contratada", "testemunha"];
 
@@ -83,7 +84,8 @@ export default function ContractEditor({
   contractOrProposalId: string | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { contracts, proposals, clients, session, saveContract, deleteContract } = useApp();
+  const { contracts, proposals, clients, clientContacts, session, saveContract, deleteContract } =
+    useApp();
 
   const existing = contracts.find((c) => c.id === contractOrProposalId);
   const fromProposal = proposals.find((p) => p.id === contractOrProposalId);
@@ -112,6 +114,7 @@ export default function ContractEditor({
       return;
     }
     const client = clients.find((c) => c.id === fromProposal?.clientId);
+    const ficha = dadosDoCliente(client, clientContacts);
     setTitle(fromProposal ? `Contrato — ${fromProposal.title}` : "Novo contrato");
     setClientId(fromProposal?.clientId ?? "");
     setBody(DEFAULT_TEMPLATE);
@@ -119,21 +122,56 @@ export default function ContractEditor({
     setEndsOn("");
     setAutoRenew(true);
     setParties([
-      newParty("contratante", client?.name ?? fromProposal?.leadName ?? "", 0, true),
+      // Etapa 3: o contratante nasce preenchido a partir da ficha — nome,
+      // documento e e-mail — em vez de pedir tudo de novo.
+      {
+        ...newParty("contratante", ficha?.nome ?? fromProposal?.leadName ?? "", 0, true),
+        document: ficha?.documento,
+        email: ficha?.email,
+      },
       newParty("contratada", session?.name ?? "Digital Click", 1, true),
       newParty("testemunha", "", 2, false),
       newParty("testemunha", "", 3, false),
     ]);
-  }, [open, existing, fromProposal, clients, session]);
+  }, [open, existing, fromProposal, clients, clientContacts, session]);
+
+  // Trocar o cliente no meio do rascunho repuxa da ficha, mas só para os campos
+  // que ainda estão vazios: o que foi digitado à mão fica.
+  useEffect(() => {
+    if (!open || existing || !clientId) return;
+    const ficha = dadosDoCliente(
+      clients.find((c) => c.id === clientId),
+      clientContacts,
+    );
+    if (!ficha) return;
+    setParties((lista) =>
+      lista.map((parte) =>
+        parte.role === "contratante"
+          ? preencherVazios(parte, {
+              name: ficha.nome,
+              document: ficha.documento,
+              email: ficha.email,
+            })
+          : parte,
+      ),
+    );
+  }, [open, existing, clientId, clients, clientContacts]);
 
   const vars = useMemo(() => {
     const client = clients.find((c) => c.id === clientId);
+    const ficha = dadosDoCliente(client, clientContacts);
     const totals = fromProposal ? proposalTotals(fromProposal.items) : null;
     const contratada = parties.find((p) => p.role === "contratada");
+    const contratante = parties.find((p) => p.role === "contratante");
     return {
-      "cliente.nome": client?.name ?? parties.find((p) => p.role === "contratante")?.name,
-      "cliente.documento": parties.find((p) => p.role === "contratante")?.document,
-      "cliente.email": client?.email,
+      "cliente.nome": ficha?.nome ?? contratante?.name,
+      // A ficha é a fonte; a parte continua valendo quando o contrato é para
+      // alguém que ainda não é cliente.
+      "cliente.documento": ficha?.documento ?? contratante?.document,
+      "cliente.email": ficha?.email ?? contratante?.email,
+      "cliente.telefone": ficha?.telefone,
+      "cliente.cidade": ficha?.cidade,
+      "cliente.endereco": ficha?.endereco,
       "agencia.nome": contratada?.name,
       "agencia.documento": contratada?.document,
       servicos: fromProposal?.items
@@ -145,9 +183,14 @@ export default function ContractEditor({
       "vigencia.fim": endsOn || "prazo indeterminado",
       hoje: todayISO(),
     };
-  }, [clients, clientId, parties, fromProposal, startsOn, endsOn]);
+  }, [clients, clientContacts, clientId, parties, fromProposal, startsOn, endsOn]);
 
   const rendered = useMemo(() => renderTemplate(body, vars), [body, vars]);
+  const fichaAtual = useMemo(
+    () => dadosDoCliente(clients.find((c) => c.id === clientId), clientContacts),
+    [clients, clientContacts, clientId],
+  );
+  const faltando = useMemo(() => faltaNaFicha(fichaAtual), [fichaAtual]);
   const pendingVars = useMemo(() => missingVariables(rendered), [rendered]);
 
   const patchParty = (id: string, patch: Partial<ContractParty>) =>
@@ -282,6 +325,23 @@ export default function ContractEditor({
 
           {/* Partes */}
           <div className="space-y-2">
+            {!locked && fichaAtual && (
+              <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                O contratante veio da ficha de{" "}
+                <span className="font-medium text-foreground">{fichaAtual.nome}</span>.
+                {faltando.length > 0 && (
+                  <>
+                    {" "}
+                    A ficha ainda não tem{" "}
+                    <span className="font-medium text-foreground">
+                      {faltando.join(", ")}
+                    </span>
+                    : preencha em Clientes para não digitar de novo no próximo contrato.
+                  </>
+                )}{" "}
+                Pode editar aqui — a ficha não muda.
+              </p>
+            )}
             <div className="flex items-center gap-2">
               <Label>Partes</Label>
               <span className="text-[11px] text-muted-foreground">

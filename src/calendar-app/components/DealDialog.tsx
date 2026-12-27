@@ -29,10 +29,11 @@ import {
   validateDeal,
 } from "../crm";
 import { formatMoney, parseMoney } from "../money";
-import { formatShortDay, formatTimestamp, todayISO, uid } from "../utils";
+import { formatPhone, formatShortDay, formatTimestamp, todayISO, uid } from "../utils";
 import AiDialog from "./AiDialog";
 import { contextProximoPasso } from "../ai";
 import { useApp } from "../store/AppProvider";
+import { dadosDoCliente } from "../ficha";
 
 const KINDS: { id: InteractionKind; label: string }[] = [
   { id: "ligacao", label: "Ligação" },
@@ -59,6 +60,8 @@ export default function DealDialog({
     interactions,
     crmTasks,
     blocks,
+    clients,
+    clientContacts,
     session,
     saveDeal,
     deleteDeal,
@@ -108,6 +111,10 @@ export default function DealDialog({
     setTaskDue(todayISO());
   }, [open, deal, phase, stages]);
 
+  const fichaDoCliente = useMemo(
+    () => dadosDoCliente(clients.find((c) => c.id === deal?.clientId), clientContacts),
+    [clients, clientContacts, deal],
+  );
   const history = useMemo(
     () =>
       interactions
@@ -271,6 +278,31 @@ export default function DealDialog({
             </TabsList>
 
             <TabsContent value="dados" className="mt-4 space-y-3">
+              {/*
+                Etapa 3: o negócio é a FONTE da conferência, não o destino, então
+                a ficha não é copiada para dentro dele — seria o mesmo valor
+                guardado em dois lugares. Ela é mostrada ao lado, só para ler.
+              */}
+              {fichaDoCliente && (
+                <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    Ficha de {fichaDoCliente.nome}
+                  </span>
+                  {[
+                    fichaDoCliente.documento,
+                    fichaDoCliente.telefone && formatPhone(fichaDoCliente.telefone),
+                    fichaDoCliente.email,
+                    fichaDoCliente.cidade,
+                  ]
+                    .filter(Boolean)
+                    .map((v) => ` · ${v}`)
+                    .join("")}
+                  <span className="block pt-0.5">
+                    O cadastro vive na ficha. O que estiver aqui embaixo é o que este
+                    negócio guardou, e a tela Conferência mostra onde os dois discordam.
+                  </span>
+                </div>
+              )}
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="deal-name">Nome *</Label>
