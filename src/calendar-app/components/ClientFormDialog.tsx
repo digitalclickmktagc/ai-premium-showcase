@@ -30,6 +30,7 @@ import {
   randomClientColor,
 } from "../utils";
 import ClientContactsEditor from "./ClientContactsEditor";
+import CamposDoRegistro from "./CamposDoRegistro";
 import { useApp } from "../store/AppProvider";
 
 export default function ClientFormDialog({
@@ -320,7 +321,14 @@ export default function ClientFormDialog({
 
           <div className="border-t border-border pt-4">
             {isEdit && client ? (
-              <ClientContactsEditor clientId={client.id} />
+              <div className="space-y-4">
+                <ClientContactsEditor clientId={client.id} />
+                <CamposDoRegistro
+                  scope="cliente"
+                  recordId={client.id}
+                  clientId={client.id}
+                />
+              </div>
             ) : (
               <p className="text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">Contatos:</span> crie o

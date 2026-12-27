@@ -3,7 +3,7 @@
 --
 --  Este arquivo é a concatenação, NA ORDEM CERTA, de:
 --      supabase/schema.sql
---      supabase/migrations/001 … 021
+--      supabase/migrations/001 … 024
 --
 --  COMO USAR
 --    1. Supabase → SQL Editor → New query.
@@ -3011,3 +3011,193 @@ create policy "admin_all_client_contact" on public.client_contact
 --
 --  -- nada foi copiado: a tabela nasce vazia:
 --  select count(*) from public.client_contact;                            -- 0
+
+
+-- ####################################################################
+-- #  supabase/migrations/022_ficha_da_agencia.sql
+-- ####################################################################
+
+-- 022 — Ficha da agência (Etapa 5 de "preencher uma vez, aparecer em todo lugar")
+--
+-- Até aqui o sistema não guardava NADA sobre a própria agência. A tabela
+-- agency_settings existia só para os pesos do score de saúde dos projetos. Por
+-- isso todo contrato pedia de novo o nome e o CNPJ da contratada, e a variável
+-- {{agencia.documento}} dependia de alguém digitar na hora.
+--
+-- Esta migração só acrescenta colunas. Não move, não copia e não apaga nada.
+
+alter table public.agency_settings add column if not exists name          text;
+alter table public.agency_settings add column if not exists document      text;
+alter table public.agency_settings add column if not exists email         text;
+alter table public.agency_settings add column if not exists phone         text;
+alter table public.agency_settings add column if not exists address       text;
+alter table public.agency_settings add column if not exists city          text;
+alter table public.agency_settings add column if not exists signer_name   text;
+alter table public.agency_settings add column if not exists signer_role   text;
+alter table public.agency_settings add column if not exists pix_key       text;
+alter table public.agency_settings add column if not exists bank_details  text;
+
+-- O mesmo critério da ficha do cliente: 11 dígitos (CPF) ou 14 (CNPJ), ou nada.
+-- Validar no banco é o único lugar que nenhuma tela contorna.
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'agency_settings_document_digitos') then
+    alter table public.agency_settings add constraint agency_settings_document_digitos
+      check (document is null or length(regexp_replace(document, '\D', '', 'g')) in (11, 14));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'agency_settings_email_formato') then
+    alter table public.agency_settings add constraint agency_settings_email_formato
+      check (email is null or email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$');
+  end if;
+end $$;
+
+-- A linha única precisa existir para a tela ter o que editar. O insert é
+-- idempotente: rodar a migração duas vezes não cria uma segunda linha, porque
+-- id é chave primária com check (id = 1).
+insert into public.agency_settings (id) values (1) on conflict (id) do nothing;
+
+
+-- ####################################################################
+-- #  supabase/migrations/023_etapas_do_funil.sql
+-- ####################################################################
+
+-- 023 — As etapas do funil viram dados (Etapa 6)
+--
+-- Até aqui as 11 etapas do funil estavam ESCRITAS DENTRO DO CÓDIGO, na função
+-- defaultStages(). Não havia tabela, não havia como renomear, reordenar nem
+-- criar etapa nenhuma: mudar o funil exigia mexer no código e publicar de novo.
+--
+-- Esta migração cria a tabela e a semeia com exatamente as mesmas 11 etapas que
+-- o código tinha, com os mesmos ids. Assim os negócios que já existem continuam
+-- apontando para a etapa certa — crm_deal.stage_id é texto livre, sem chave
+-- estrangeira, então um id diferente deixaria os cards órfãos.
+
+create table if not exists public.crm_stage (
+  id                   text primary key,
+  phase                text not null check (phase in ('prospeccao','oportunidade')),
+  name                 text not null check (length(btrim(name)) between 1 and 60),
+  position             int  not null check (position >= 0),
+  kind                 text not null check (kind in ('aberta','ganho','perda')),
+  default_probability  int  not null default 0 check (default_probability between 0 and 100),
+  requires_proposal    boolean not null default false,
+  created_at           timestamptz not null default now(),
+  updated_at           timestamptz not null default now()
+);
+
+create index if not exists crm_stage_phase_idx on public.crm_stage (phase, position);
+
+-- Cada funil precisa de exatamente um destino de ganho e um de perda. Sem isso
+-- o card ganho não tem para onde ir, e o relatório de conversão mente.
+create unique index if not exists crm_stage_um_ganho_por_funil
+  on public.crm_stage (phase) where kind = 'ganho';
+create unique index if not exists crm_stage_uma_perda_por_funil
+  on public.crm_stage (phase) where kind = 'perda';
+
+drop trigger if exists crm_stage_touch_updated_at on public.crm_stage;
+create trigger crm_stage_touch_updated_at before update on public.crm_stage
+  for each row execute function public.touch_updated_at();
+
+alter table public.crm_stage enable row level security;
+drop policy if exists admin_all_crm_stage on public.crm_stage;
+create policy admin_all_crm_stage on public.crm_stage
+  for all to authenticated using (true) with check (true);
+
+-- As mesmas 11 etapas que estavam no código, com os mesmos ids.
+insert into public.crm_stage (id, phase, name, position, kind, default_probability, requires_proposal)
+values
+  ('stage:prospeccao:0',   'prospeccao',   'A abordar',     0, 'aberta',   5, false),
+  ('stage:prospeccao:1',   'prospeccao',   'Abordado',      1, 'aberta',  10, false),
+  ('stage:prospeccao:2',   'prospeccao',   'Respondeu',     2, 'aberta',  20, false),
+  ('stage:prospeccao:3',   'prospeccao',   'Qualificado',   3, 'aberta',  30, false),
+  ('stage:oportunidade:0', 'oportunidade', 'Novo',          0, 'aberta',  10, false),
+  ('stage:oportunidade:1', 'oportunidade', 'Contato feito', 1, 'aberta',  20, false),
+  ('stage:oportunidade:2', 'oportunidade', 'Diagnóstico',   2, 'aberta',  40, false),
+  ('stage:oportunidade:3', 'oportunidade', 'Proposta',      3, 'aberta',  60, true),
+  ('stage:oportunidade:4', 'oportunidade', 'Negociação',    4, 'aberta',  80, false),
+  ('stage:oportunidade:5', 'oportunidade', 'Ganho',         5, 'ganho',  100, false),
+  ('stage:oportunidade:6', 'oportunidade', 'Perdido',       6, 'perda',    0, false)
+on conflict (id) do nothing;
+
+
+-- ####################################################################
+-- #  supabase/migrations/024_campos_personalizados.sql
+-- ####################################################################
+
+-- 024 — Campos personalizados (Etapa 9)
+--
+-- "Campos novos que eu criar no futuro devem poder ser ligados a uma
+-- informação já existente."
+--
+-- Duas tabelas:
+--   field_definition — que campos existem, de que tipo, em que tela
+--   field_value      — o valor de cada campo para cada registro
+--
+-- O campo pode ser LIGADO a uma informação da ficha (bound_to). Quando está
+-- ligado, ele não guarda valor próprio: a tela lê da ficha do cliente. É o que
+-- impede o mesmo dado de existir em dois lugares.
+
+create table if not exists public.field_definition (
+  id          uuid primary key default gen_random_uuid(),
+  -- Onde o campo aparece.
+  scope       text not null check (scope in ('cliente','negocio','projeto')),
+  label       text not null check (length(btrim(label)) between 1 and 60),
+  kind        text not null check (kind in
+                ('texto','texto_longo','numero','data','selecao','simnao')),
+  -- Opções, só para kind = 'selecao'.
+  options     jsonb not null default '[]'::jsonb,
+  -- Ligação a uma informação que já existe na ficha do cliente. Quando
+  -- preenchido, o campo é um espelho de leitura e não guarda valor.
+  bound_to    text check (bound_to is null or bound_to in
+                ('name','document','email','phone','city','address','segment')),
+  required    boolean not null default false,
+  position    int not null default 0 check (position >= 0),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Um campo ligado à ficha não pode ser de seleção nem ter opções: o formato de
+-- um CNPJ não é escolha de ninguém.
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'field_definition_ligado_eh_texto') then
+    alter table public.field_definition add constraint field_definition_ligado_eh_texto
+      check (bound_to is null or (kind = 'texto' and jsonb_array_length(options) = 0));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'field_definition_selecao_tem_opcoes') then
+    alter table public.field_definition add constraint field_definition_selecao_tem_opcoes
+      check (kind <> 'selecao' or jsonb_array_length(options) > 0);
+  end if;
+end $$;
+
+create index if not exists field_definition_scope_idx
+  on public.field_definition (scope, position);
+
+create table if not exists public.field_value (
+  id            uuid primary key default gen_random_uuid(),
+  definition_id uuid not null references public.field_definition(id) on delete cascade,
+  -- Id do registro a que o valor pertence (cliente, negócio ou projeto).
+  record_id     text not null,
+  value         text,
+  updated_at    timestamptz not null default now()
+);
+
+-- Um valor por campo por registro. Sem isto, salvar duas vezes cria dois
+-- valores e a tela passa a mostrar um deles por sorte.
+create unique index if not exists field_value_um_por_registro
+  on public.field_value (definition_id, record_id);
+
+drop trigger if exists field_definition_touch_updated_at on public.field_definition;
+create trigger field_definition_touch_updated_at before update on public.field_definition
+  for each row execute function public.touch_updated_at();
+drop trigger if exists field_value_touch_updated_at on public.field_value;
+create trigger field_value_touch_updated_at before update on public.field_value
+  for each row execute function public.touch_updated_at();
+
+alter table public.field_definition enable row level security;
+alter table public.field_value enable row level security;
+drop policy if exists admin_all_field_definition on public.field_definition;
+create policy admin_all_field_definition on public.field_definition
+  for all to authenticated using (true) with check (true);
+drop policy if exists admin_all_field_value on public.field_value;
+create policy admin_all_field_value on public.field_value
+  for all to authenticated using (true) with check (true);

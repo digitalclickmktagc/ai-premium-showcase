@@ -21,7 +21,6 @@ import {
   TEMPERATURE_COLOR,
   cadenceAdvice,
   dealIsBlocked,
-  defaultStages,
   promoteToOpportunity,
   qualificationScore,
   stagesOf,
@@ -31,6 +30,7 @@ import {
 import { formatMoney, parseMoney } from "../money";
 import { formatPhone, formatShortDay, formatTimestamp, todayISO, uid } from "../utils";
 import AiDialog from "./AiDialog";
+import CamposDoRegistro from "./CamposDoRegistro";
 import { contextProximoPasso } from "../ai";
 import { useApp } from "../store/AppProvider";
 import { dadosDoCliente } from "../ficha";
@@ -62,6 +62,7 @@ export default function DealDialog({
     blocks,
     clients,
     clientContacts,
+    crmStages,
     session,
     saveDeal,
     deleteDeal,
@@ -69,7 +70,7 @@ export default function DealDialog({
     saveCrmTask,
     saveBlock,
   } = useApp();
-  const stages = useMemo(() => defaultStages(), []);
+  const stages = crmStages;
 
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -375,6 +376,11 @@ export default function DealDialog({
                   />
                 </div>
               </div>
+              <CamposDoRegistro
+                scope="negocio"
+                recordId={draft.id}
+                clientId={deal?.clientId}
+              />
 
               <div className="rounded-lg border border-border bg-muted p-2.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">

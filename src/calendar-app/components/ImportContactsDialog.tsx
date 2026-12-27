@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useApp } from "../store/AppProvider";
-import { defaultStages, parseContactRows, previewImport, stagesOf } from "../crm";
+import { parseContactRows, previewImport, stagesOf } from "../crm";
 import type { Deal } from "../types";
 import { uid } from "../utils";
 
@@ -37,7 +37,7 @@ export default function ImportContactsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { deals, blocks, saveDeal } = useApp();
+  const { deals, blocks, crmStages, saveDeal } = useApp();
   const fileRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<Set<number>>(new Set());
@@ -65,7 +65,7 @@ export default function ImportContactsDialog({
     if (chosen.length === 0) return toast.error("Nada selecionado para importar.");
     setSaving(true);
     const now = new Date().toISOString();
-    const stage = stagesOf(defaultStages(), "prospeccao")[0];
+    const stage = stagesOf(crmStages, "prospeccao")[0];
     try {
       for (const { row } of chosen) {
         const deal: Deal = {

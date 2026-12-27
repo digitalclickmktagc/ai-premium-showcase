@@ -12,6 +12,11 @@ import type {
   DossierTemplate,
   FormResponse,
   AiSettings,
+  AgencyProfile,
+  DealPhase,
+  CrmStage,
+  FieldScope,
+  FieldDefinition,
   HealthWeights,
   Idea,
   MonthlyPlan,
@@ -112,7 +117,7 @@ import {
   validateSeries,
   validateTransfer,
 } from "../finance";
-import { validateDeal, validateInteraction } from "../crm";
+import { defaultStages, validateDeal, validateInteraction } from "../crm";
 import { buildSeed } from "./seed";
 import type { DataService } from "./DataService";
 
@@ -161,6 +166,11 @@ export class LocalStorageService implements DataService {
         parsed.posts ??= [];
         parsed.boardStages ??= [];
         parsed.clientContacts ??= [];
+        // Etapa 6: bancos antigos não têm etapas gravadas. Semear com as mesmas
+        // que estavam no código mantém os negócios apontando para a etapa certa.
+        parsed.crmStages ??= defaultStages();
+        parsed.fieldDefinitions ??= [];
+        parsed.fieldValues ??= [];
         parsed.deals ??= [];
         parsed.interactions ??= [];
         parsed.crmTasks ??= [];
@@ -879,6 +889,96 @@ export class LocalStorageService implements DataService {
     db.projects = (db.projects ?? []).map((p) =>
       p.squadId === id ? { ...p, squadId: undefined } : p,
     );
+    this.write(db);
+  }
+
+  async saveFieldDefinitions(
+    scope: FieldScope,
+    fields: FieldDefinition[],
+  ): Promise<void> {
+    const db = this.read();
+    db.fieldDefinitions ??= [];
+    db.fieldValues ??= [];
+    const ficam = new Set(fields.map((f) => f.id));
+    const saem = db.fieldDefinitions
+      .filter((f) => f.scope === scope && !ficam.has(f.id))
+      .map((f) => f.id);
+    db.fieldDefinitions = [
+      ...db.fieldDefinitions.filter((f) => f.scope !== scope),
+      ...fields.map((f, i) => ({ ...f, scope, order: i, label: f.label.trim() })),
+    ];
+    // Mesmo efeito do cascade no banco.
+    db.fieldValues = db.fieldValues.filter((v) => !saem.includes(v.definitionId));
+    this.write(db);
+  }
+
+  async saveFieldValue(
+    definitionId: string,
+    recordId: string,
+    value?: string,
+  ): Promise<void> {
+    const db = this.read();
+    db.fieldValues ??= [];
+    const existente = db.fieldValues.find(
+      (v) => v.definitionId === definitionId && v.recordId === recordId,
+    );
+    const limpo = value?.trim() ? value.trim() : undefined;
+    if (existente) {
+      existente.value = limpo;
+      existente.updatedAt = new Date().toISOString();
+    } else {
+      db.fieldValues.push({
+        id: `fv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        definitionId,
+        recordId,
+        value: limpo,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    this.write(db);
+  }
+
+  async saveCrmStages(
+    phase: DealPhase,
+    stages: CrmStage[],
+    moves: Record<string, string>,
+  ): Promise<void> {
+    const db = this.read();
+    db.crmStages ??= defaultStages();
+    const antigas = db.crmStages.filter((s) => s.phase === phase);
+    const ficam = new Set(stages.map((s) => s.id));
+    const saem = antigas.filter((s) => !ficam.has(s.id));
+
+    db.deals ??= [];
+    for (const etapa of saem) {
+      const destino = moves[etapa.id];
+      const presos = db.deals.filter((d) => d.stageId === etapa.id);
+      if (!destino) {
+        if (presos.length) {
+          throw new Error(
+            "Uma etapa que ainda tem negócios não pode sair sem dizer para onde eles vão.",
+          );
+        }
+        continue;
+      }
+      for (const d of presos) d.stageId = destino;
+    }
+    db.crmStages = [...db.crmStages.filter((s) => s.phase !== phase), ...stages];
+    this.write(db);
+  }
+
+  async saveAgencyProfile(profile: AgencyProfile): Promise<void> {
+    // As mesmas travas do banco, para o modo demonstração não aceitar o que o
+    // Supabase recusaria depois.
+    const digitos = (profile.document ?? "").replace(/\D/g, "");
+    if (digitos && digitos.length !== 11 && digitos.length !== 14) {
+      throw new Error("O CNPJ precisa ter 14 dígitos, e o CPF 11.");
+    }
+    if (profile.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(profile.email)) {
+      throw new Error("E-mail inválido.");
+    }
+    const db = this.read();
+    db.agency = profile;
     this.write(db);
   }
 

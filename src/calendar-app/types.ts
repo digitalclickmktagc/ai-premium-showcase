@@ -1206,6 +1206,74 @@ export interface Idea {
 }
 
 /** Full persisted database shape (used by the localStorage adapter). */
+/**
+ * Etapa 5 de "preencher uma vez, aparecer em todo lugar".
+ *
+ * Everything the agency had to retype into every contract: who it is, its
+ * document, who signs, where to pay. One row, id = 1.
+ */
+export interface AgencyProfile {
+  name?: string;
+  document?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  /** Who signs on the agency's behalf. */
+  signerName?: string;
+  signerRole?: string;
+  pixKey?: string;
+  bankDetails?: string;
+}
+
+/** Etapa 9: where a custom field shows up. */
+export type FieldScope = "cliente" | "negocio" | "projeto";
+
+/** The nine shapes a custom field can take, reusing the form vocabulary. */
+export type FieldKind =
+  | "texto"
+  | "texto_longo"
+  | "numero"
+  | "data"
+  | "selecao"
+  | "simnao";
+
+/** Which piece of the client record a field can mirror. */
+export type FieldBinding =
+  | "name"
+  | "document"
+  | "email"
+  | "phone"
+  | "city"
+  | "address"
+  | "segment";
+
+export interface FieldDefinition {
+  id: string;
+  scope: FieldScope;
+  label: string;
+  kind: FieldKind;
+  options: string[];
+  /**
+   * When set, the field does not store a value of its own: the screen reads it
+   * from the client record. This is what keeps one piece of information in one
+   * place, as the brief requires.
+   */
+  boundTo?: FieldBinding;
+  required: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FieldValue {
+  id: string;
+  definitionId: string;
+  recordId: string;
+  value?: string;
+  updatedAt: string;
+}
+
 export interface Database {
   clients: Client[];
   calendars: Calendar[];
@@ -1268,6 +1336,13 @@ export interface Database {
   squads?: Squad[];
   /** Weights of the squad health score, editable by the agency. */
   healthWeights?: HealthWeights;
+  /** Etapa 5: the agency's own record — name, document, address, signer. */
+  agency?: AgencyProfile;
+  /** Etapa 6: funnel stages, no longer hardcoded. */
+  crmStages?: CrmStage[];
+  /** Etapa 9: custom fields and their values. */
+  fieldDefinitions?: FieldDefinition[];
+  fieldValues?: FieldValue[];
   /** Assistente de IA (ficha 22). Ausente = desligado. */
   aiSettings?: AiSettings;
   /** Stage automations, scoped per calendar. Admin-only. */

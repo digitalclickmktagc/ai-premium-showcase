@@ -3,6 +3,7 @@ import { shareToken, toDayISO, uid } from "../utils";
 import { defaultTemplate as defaultDossierTemplate } from "../dossier";
 import { defaultTemplate as defaultAssessmentTemplate } from "../assessment";
 import { newSecret } from "../webhooks";
+import { defaultStages } from "../crm";
 
 /**
  * Demo dataset used the first time the app runs with the localStorage adapter.
@@ -765,6 +766,10 @@ export function buildSeed(): Database {
     clients: [aurora, lumina, vitta],
     calendars: [auroraCal, luminaCal, vittaCal],
     posts,
+    // Etapa 6: o funil nasce com as mesmas 11 etapas que estavam no código.
+    crmStages: defaultStages(),
+    fieldDefinitions: [],
+    fieldValues: [],
     accounts: [conta],
     categories: [catReceita, catDespesa],
     entries,

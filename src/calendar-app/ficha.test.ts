@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   contatoPrincipalDe,
   dadosDoCliente,
+  divergenciasDoDocumento,
   faltaNaFicha,
   preencherVazios,
 } from "./ficha";
@@ -206,5 +207,60 @@ describe("Ficha — o que a tela de contrato monta", () => {
     );
     expect(contratante.document).toBe("");
     expect(contratante.email).toBe("");
+  });
+});
+
+describe("Ficha — aviso de divergência com documento congelado", () => {
+  const fichaHoje = dadosDoCliente(
+    cliente({ name: "Aurora Café", document: "11.222.333/0001-81" }),
+    [contato({ email: "joana@aurora.com", isPrimary: true })],
+  );
+
+  it("documento igual à ficha não gera aviso", () => {
+    expect(
+      divergenciasDoDocumento(
+        { nome: "Aurora Café", documento: "11.222.333/0001-81", email: "joana@aurora.com" },
+        fichaHoje,
+      ),
+    ).toEqual([]);
+  });
+
+  it("CNPJ só com pontuação diferente não é divergência", () => {
+    expect(
+      divergenciasDoDocumento({ documento: "11222333000181" }, fichaHoje),
+    ).toEqual([]);
+  });
+
+  it("acento e caixa diferentes não são divergência", () => {
+    expect(divergenciasDoDocumento({ nome: "AURORA CAFE" }, fichaHoje)).toEqual([]);
+  });
+
+  it("CNPJ realmente diferente aparece com os dois valores", () => {
+    const d = divergenciasDoDocumento({ documento: "99.999.999/0001-99" }, fichaHoje);
+    expect(d).toEqual([
+      { campo: "CNPJ/CPF", noDocumento: "99.999.999/0001-99", naFicha: "11.222.333/0001-81" },
+    ]);
+  });
+
+  it("campo que o documento não tem não vira divergência", () => {
+    expect(divergenciasDoDocumento({ nome: "Aurora Café" }, fichaHoje)).toEqual([]);
+    expect(divergenciasDoDocumento({}, fichaHoje)).toEqual([]);
+  });
+
+  it("campo que a ficha não tem não vira divergência", () => {
+    const semDoc = dadosDoCliente(cliente(), []);
+    expect(divergenciasDoDocumento({ documento: "11222333000181" }, semDoc)).toEqual([]);
+  });
+
+  it("sem cliente ligado, nada a comparar", () => {
+    expect(divergenciasDoDocumento({ documento: "x" }, undefined)).toEqual([]);
+  });
+
+  it("vários campos divergentes aparecem todos", () => {
+    const d = divergenciasDoDocumento(
+      { nome: "Aurora Ltda", documento: "99999999000199", email: "velho@aurora.com" },
+      fichaHoje,
+    );
+    expect(d.map((x) => x.campo)).toEqual(["Nome", "CNPJ/CPF", "E-mail"]);
   });
 });

@@ -33,7 +33,12 @@ import { BILLING_LABEL, proposalTotals } from "../proposals";
 import { formatMoney } from "../money";
 import { shareToken, shareUrl, todayISO, uid } from "../utils";
 import { useApp } from "../store/AppProvider";
-import { dadosDoCliente, faltaNaFicha, preencherVazios } from "../ficha";
+import {
+  dadosDoCliente,
+  divergenciasDoDocumento,
+  faltaNaFicha,
+  preencherVazios,
+} from "../ficha";
 
 const ROLES: PartyRole[] = ["contratante", "contratada", "testemunha"];
 
@@ -84,8 +89,16 @@ export default function ContractEditor({
   contractOrProposalId: string | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { contracts, proposals, clients, clientContacts, session, saveContract, deleteContract } =
-    useApp();
+  const {
+    contracts,
+    proposals,
+    clients,
+    clientContacts,
+    agency,
+    session,
+    saveContract,
+    deleteContract,
+  } = useApp();
 
   const existing = contracts.find((c) => c.id === contractOrProposalId);
   const fromProposal = proposals.find((p) => p.id === contractOrProposalId);
@@ -129,11 +142,16 @@ export default function ContractEditor({
         document: ficha?.documento,
         email: ficha?.email,
       },
-      newParty("contratada", session?.name ?? "Digital Click", 1, true),
+      // Etapa 5: a contratada vem da ficha da agência, não de um nome solto.
+      {
+        ...newParty("contratada", agency?.name ?? session?.name ?? "Digital Click", 1, true),
+        document: agency?.document,
+        email: agency?.email,
+      },
       newParty("testemunha", "", 2, false),
       newParty("testemunha", "", 3, false),
     ]);
-  }, [open, existing, fromProposal, clients, clientContacts, session]);
+  }, [open, existing, fromProposal, clients, clientContacts, agency, session]);
 
   // Trocar o cliente no meio do rascunho repuxa da ficha, mas só para os campos
   // que ainda estão vazios: o que foi digitado à mão fica.
@@ -172,8 +190,16 @@ export default function ContractEditor({
       "cliente.telefone": ficha?.telefone,
       "cliente.cidade": ficha?.cidade,
       "cliente.endereco": ficha?.endereco,
-      "agencia.nome": contratada?.name,
-      "agencia.documento": contratada?.document,
+      "agencia.nome": agency?.name ?? contratada?.name,
+      "agencia.documento": agency?.document ?? contratada?.document,
+      "agencia.email": agency?.email,
+      "agencia.telefone": agency?.phone,
+      "agencia.endereco": agency?.address,
+      "agencia.cidade": agency?.city,
+      "agencia.assinante": agency?.signerName,
+      "agencia.cargo": agency?.signerRole,
+      "agencia.banco": agency?.bankDetails,
+      "agencia.pix": agency?.pixKey,
       servicos: fromProposal?.items
         .map((i) => `- ${i.description} (${BILLING_LABEL[i.billing]})`)
         .join("\n"),
@@ -183,7 +209,7 @@ export default function ContractEditor({
       "vigencia.fim": endsOn || "prazo indeterminado",
       hoje: todayISO(),
     };
-  }, [clients, clientContacts, clientId, parties, fromProposal, startsOn, endsOn]);
+  }, [clients, clientContacts, clientId, parties, agency, fromProposal, startsOn, endsOn]);
 
   const rendered = useMemo(() => renderTemplate(body, vars), [body, vars]);
   const fichaAtual = useMemo(
@@ -191,6 +217,16 @@ export default function ContractEditor({
     [clients, clientContacts, clientId],
   );
   const faltando = useMemo(() => faltaNaFicha(fichaAtual), [fichaAtual]);
+  // Etapa 4: um contrato existente guarda o que foi gerado. Se a ficha mudou
+  // depois, a tela diz onde — sem tocar no contrato.
+  const divergencias = useMemo(() => {
+    if (!existing) return [];
+    const parte = existing.parties.find((p) => p.role === "contratante");
+    return divergenciasDoDocumento(
+      { nome: parte?.name, documento: parte?.document, email: parte?.email },
+      dadosDoCliente(clients.find((c) => c.id === existing.clientId), clientContacts),
+    );
+  }, [existing, clients, clientContacts]);
   const pendingVars = useMemo(() => missingVariables(rendered), [rendered]);
 
   const patchParty = (id: string, patch: Partial<ContractParty>) =>
@@ -325,6 +361,26 @@ export default function ContractEditor({
 
           {/* Partes */}
           <div className="space-y-2">
+            {divergencias.length > 0 && (
+              <div className="rounded-md border border-sky-500/40 bg-sky-500/5 px-3 py-2 text-xs">
+                <p className="font-medium text-sky-700 dark:text-sky-400">
+                  A ficha do cliente mudou depois que este contrato foi gerado.
+                </p>
+                <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                  {divergencias.map((d) => (
+                    <li key={d.campo}>
+                      <span className="font-medium text-foreground">{d.campo}</span>: o
+                      contrato diz “{d.noDocumento}”, a ficha diz “{d.naFicha}”.
+                    </li>
+                  ))}
+                </ul>
+                <p className="pt-1">
+                  O contrato não muda sozinho — o que está escrito nele é o que foi
+                  gerado, e assinado, se for o caso. Para valer o dado novo, faça um
+                  aditivo ou um contrato novo.
+                </p>
+              </div>
+            )}
             {!locked && fichaAtual && (
               <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                 O contratante veio da ficha de{" "}

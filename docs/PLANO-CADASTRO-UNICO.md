@@ -2,9 +2,9 @@
 
 23/12/2026 · Levantamento e plano.
 **24/12/2026 — aprovado:** o titular respondeu "segue com sua leitura" às sete
-dúvidas, então valem as leituras registradas na Parte 1 e na Parte 2. As Etapas
-0 a 3 estão feitas; veja `COMO-CONFERIR-ETAPA-1.md`,
-`COMO-CONFERIR-ETAPA-2.md` e `COMO-CONFERIR-ETAPA-3.md`.
+dúvidas, então valem as leituras registradas na Parte 1 e na Parte 2. **Todas as 9 etapas estão feitas.** Veja `COMO-CONFERIR-ETAPA-1.md`,
+`COMO-CONFERIR-ETAPA-2.md`, `COMO-CONFERIR-ETAPA-3.md` e
+`COMO-CONFERIR-ETAPAS-4-A-9.md`.
 
 ---
 
@@ -234,12 +234,12 @@ Você pediu uma de cada vez, com teste no fim de cada uma. É assim:
 | **1** ✅ | Ficha do cliente completa (CNPJ, telefone, cidade, endereço, contatos) | Abre um cliente: os campos novos estão lá e salvam | 1 dia |
 | **2** ✅ | Tela de conferência de conflitos + unificação | Você revisa as divergências e decide cada uma | 1 dia |
 | **3** ✅ | Preenchimento automático no contrato; ficha visível no CRM | Novo contrato para um cliente: nome e CNPJ já vêm preenchidos | 1–2 dias |
-| **4** | Fotografia no envio/assinatura + aviso de divergência | Assina um contrato, muda o CNPJ da ficha, confere que o contrato não mudou | 1 dia |
-| **5** | Ficha da sua agência | Digita seus dados uma vez; o contrato seguinte já vem com eles | meio dia |
-| **6** | Etapas do funil viram dados (tabela `crm_stage`) | Nada muda na tela ainda — é a fundação | 1 dia |
-| **7** | "Configurar funil de vendas": aba própria, Salvar/Cancelar, aviso ao sair, e pergunta para onde mover os negócios ao excluir uma etapa | Renomeia, reordena, cria e exclui etapa | 2 dias |
-| **8** | Mesmo padrão nas outras quatro áreas (colunas do quadro, automações, datas marcadas, reservas) | Cada tela fica só com o uso; configurar abre em aba separada | 2 dias |
-| **9** | Campos personalizados que você cria, com tipo e ligação à ficha | Cria um campo, liga ao CNPJ, vê preencher sozinho | 2 dias |
+| **4** ✅ | Aviso de divergência (o contrato já congelava o texto sozinho) | Gera um contrato, muda o CNPJ da ficha, vê a etiqueta "a ficha mudou" | 1 dia |
+| **5** ✅ | Ficha da sua agência | Digita seus dados uma vez; o contrato seguinte já vem com eles | meio dia |
+| **6** ✅ | Etapas do funil viram dados (tabela `crm_stage`) | Nada muda na tela ainda — é a fundação | 1 dia |
+| **7** ✅ | "Configurar funil de vendas": aba própria, Salvar/Cancelar, aviso ao sair, e pergunta para onde mover os negócios ao excluir uma etapa | Renomeia, reordena, cria e exclui etapa | 2 dias |
+| **8** ✅ | Mesmo padrão nas outras quatro áreas (colunas do quadro, automações, datas marcadas, reservas) | Cada tela fica só com o uso; configurar abre em aba separada | 2 dias |
+| **9** ✅ | Campos personalizados que você cria, com tipo e ligação à ficha | Cria um campo, liga ao CNPJ, vê preencher sozinho | 2 dias |
 
 **Total: cerca de 12 a 14 dias de trabalho.** As Etapas 1 a 5 resolvem o
 "preencher uma vez" e já dão o alívio que você descreveu. As 6 a 9 resolvem a
@@ -249,7 +249,16 @@ configuração.
 
 # Onde estamos
 
-**Etapas 0 a 3: feitas.**
+**As 9 etapas estão feitas**, em 27/12/2026.
+
+As Etapas 4 a 9 entregaram: o aviso de divergência entre contrato e ficha (o
+contrato já congelava o texto — era o aviso que faltava); a ficha da agência,
+que não existia; as etapas do funil saindo do código para o banco; a tela
+**Configurações**, com Salvar e Cancelar; os quatro painéis de configuração
+saindo das telas de uso; e os campos personalizados, que podem ser **ligados**
+a uma informação da ficha em vez de guardar uma cópia dela.
+
+**Etapas 0 a 3: feitas** antes.
 
 A Etapa 3, em 27/12/2026, ligou o contrato à ficha: o contratante nasce com
 nome, CNPJ e e-mail, e três variáveis novas (`cliente.telefone`,
@@ -269,8 +278,8 @@ CNPJ/CPF, telefone, cidade, endereço, observações e a lista de contatos, com 
 travas dentro do próprio banco. Nenhum dado antigo foi movido ou apagado — a
 migração 021 só cria espaço, e isso foi medido, não suposto.
 
-**Próxima: Etapa 4** — a fotografia dos dados no envio e na assinatura, para
-que corrigir a ficha amanhã não mude o que já foi assinado, e o aviso quando a
-fotografia divergir da ficha.
+**Nada mais pendente neste plano.** O que fica de fora, por decisão registrada:
+a tela pública de aceite da proposta continua pedindo o documento a quem
+aceita, e o negócio do CRM mostra a ficha sem copiá-la.
 
 Tudo continua no ramo de testes. Nada vai para produção sem você validar.

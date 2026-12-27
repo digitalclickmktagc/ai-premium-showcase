@@ -113,3 +113,63 @@ export function faltaNaFicha(dados: DadosDoCliente | undefined): string[] {
   if (!dados.telefone) faltando.push("telefone");
   return faltando;
 }
+
+// ── Etapa 4: a fotografia e o aviso de divergência ──────────────────────────
+
+/**
+ * A contract freezes its text the moment it is generated: `finalText` holds the
+ * rendered result, not the template, and `parties` hold the names and documents
+ * as they were. Correcting the record afterwards therefore does NOT rewrite a
+ * contract — which is what the law needs, and what makes this warning necessary:
+ * without it, nothing on screen would say the two had drifted apart.
+ */
+export interface Divergencia {
+  campo: string;
+  noDocumento: string;
+  naFicha: string;
+}
+
+const mesmoValor = (a?: string, b?: string): boolean => {
+  const digitosA = (a ?? "").replace(/\D/g, "");
+  const digitosB = (b ?? "").replace(/\D/g, "");
+  // Documents and phones differ only in punctuation most of the time.
+  if (digitosA.length >= 8 && digitosA === digitosB) return true;
+  return (
+    (a ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase() ===
+    (b ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase()
+  );
+};
+
+/**
+ * What the frozen document says versus what the record says today.
+ *
+ * Only fields the document actually carries are compared: a blank in the
+ * document is not a divergence, it is simply something the contract never
+ * stated.
+ */
+export function divergenciasDoDocumento(
+  congelado: { nome?: string; documento?: string; email?: string },
+  dados: DadosDoCliente | undefined,
+): Divergencia[] {
+  if (!dados) return [];
+  const pares: [string, string | undefined, string | undefined][] = [
+    ["Nome", congelado.nome, dados.nome],
+    ["CNPJ/CPF", congelado.documento, dados.documento],
+    ["E-mail", congelado.email, dados.email],
+  ];
+  const saida: Divergencia[] = [];
+  for (const [campo, noDocumento, naFicha] of pares) {
+    if (!limpo(noDocumento) || !limpo(naFicha)) continue;
+    if (mesmoValor(noDocumento, naFicha)) continue;
+    saida.push({ campo, noDocumento: noDocumento!, naFicha: naFicha! });
+  }
+  return saida;
+}

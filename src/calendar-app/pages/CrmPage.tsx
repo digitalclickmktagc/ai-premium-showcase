@@ -17,7 +17,6 @@ import {
   canEnterStage,
   dealIsBlocked,
   dealMonthlyValue,
-  defaultStages,
   probabilityOf,
   qualificationScore,
   stagesOf,
@@ -37,8 +36,9 @@ import { formatShortDay, todayISO } from "../utils";
  * an agency calls someone twice with two different stories.
  */
 export default function CrmPage() {
-  const { deals, interactions, crmTasks, blocks, saveDeal } = useApp();
-  const stages = useMemo(() => defaultStages(), []);
+  const { deals, interactions, crmTasks, blocks, crmStages, saveDeal } = useApp();
+  // Etapa 6: as etapas vêm do banco, não mais do código.
+  const stages = crmStages;
 
   const [phase, setPhase] = useState<DealPhase>("oportunidade");
   const [editing, setEditing] = useState<Deal | null | undefined>();

@@ -113,10 +113,11 @@ e lê o nome da ficha. O único campo de nome que ele tem é para quem *ainda n�
 
 ## O que esta etapa **não** faz ainda
 
-- **Contrato já assinado ainda acompanha a ficha.** Se você corrigir o CNPJ
-  amanhã, o contrato assinado passa a mostrar o novo. **É isso que a Etapa 4
-  resolve**, com a fotografia no momento da assinatura. Até lá, trate contratos
-  assinados com cuidado ao editar a ficha.
+- ~~Contrato já assinado ainda acompanha a ficha.~~ **Correção (Etapa 4):** eu
+  escrevi isto e estava errado. Fui conferir o código e o contrato **já grava o
+  texto pronto** no momento em que é gerado, com as variáveis resolvidas. Editar
+  a ficha depois **não altera contrato nenhum**. O que faltava era só o aviso de
+  que os dois passaram a discordar, e isso a Etapa 4 acrescentou.
 - **A ficha da sua agência continua não existindo.** O `{{agencia.documento}}`
   ainda sai do que você digitar na parte Contratada, contrato a contrato. É a
   Etapa 5.

@@ -13,6 +13,11 @@ import type {
   DossierTemplate,
   FormResponse,
   AiSettings,
+  AgencyProfile,
+  CrmStage,
+  FieldScope,
+  FieldDefinition,
+  DealPhase,
   HealthWeights,
   Idea,
   MonthlyPlan,
@@ -243,6 +248,25 @@ export interface DataService {
   saveSquad(squad: Squad): Promise<Squad>;
   deleteSquad(id: string): Promise<void>;
   saveHealthWeights(weights: HealthWeights): Promise<void>;
+  /** Etapa 5: the agency's own record. Single row. */
+  saveAgencyProfile(profile: AgencyProfile): Promise<void>;
+  /**
+   * Etapa 6/7: replace the whole set of stages of one funnel, atomically.
+   *
+   * The config screen edits a draft and saves once, so a per-stage API would
+   * let a half-applied funnel exist on screen. `moves` says where the deals of
+   * a deleted stage go; the service refuses to drop a stage that still holds
+   * deals without one.
+   */
+  /** Etapa 9: replace the whole set of custom fields of one scope at once. */
+  saveFieldDefinitions(scope: FieldScope, fields: FieldDefinition[]): Promise<void>;
+  /** Etapa 9: write one record's value for one field. */
+  saveFieldValue(definitionId: string, recordId: string, value?: string): Promise<void>;
+  saveCrmStages(
+    phase: DealPhase,
+    stages: CrmStage[],
+    moves: Record<string, string>,
+  ): Promise<void>;
 
   // ── Assistente de IA (ficha 22) ───────────────────────────────
   /** Liga/desliga o assistente e guarda modelo, esforço e teto diário. */

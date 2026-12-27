@@ -6,6 +6,7 @@ import {
   Eye,
   FileSignature,
   FileText,
+  Info,
   Package,
   Plus,
   Send,
@@ -17,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import AdminLayout from "../components/AdminLayout";
+import { dadosDoCliente, divergenciasDoDocumento } from "../ficha";
 import ProposalEditor from "../components/ProposalEditor";
 import ContractEditor from "../components/ContractEditor";
 import ServiceEditor from "../components/ServiceEditor";
@@ -55,6 +57,7 @@ export default function CommercialPage() {
     proposals,
     contracts,
     clients,
+    clientContacts,
     processes,
     deleteService,
     sendProposal,
@@ -367,6 +370,19 @@ export default function CommercialPage() {
                 const status = deriveStatus(c);
                 const pending = pendingParties(c);
                 const renewing = needsRenewalNotice(c, todayISO());
+                // Etapa 4: o contrato guarda o que foi gerado; a ficha pode ter
+                // mudado depois. O contrato não muda — a tela avisa.
+                const divergente = divergenciasDoDocumento(
+                  {
+                    nome: c.parties.find((p) => p.role === "contratante")?.name,
+                    documento: c.parties.find((p) => p.role === "contratante")?.document,
+                    email: c.parties.find((p) => p.role === "contratante")?.email,
+                  },
+                  dadosDoCliente(
+                    clients.find((x) => x.id === c.clientId),
+                    clientContacts,
+                  ),
+                );
                 return (
                   <li
                     key={c.id}
@@ -390,6 +406,16 @@ export default function CommercialPage() {
                         {c.endsOn && ` · até ${formatShortDay(c.endsOn)}`}
                       </p>
                     </button>
+                    {divergente.length > 0 && (
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full border border-sky-500/40 px-2 py-0.5 text-[10px] text-sky-700 dark:text-sky-400"
+                        title={divergente
+                          .map((d) => `${d.campo}: contrato "${d.noDocumento}" · ficha "${d.naFicha}"`)
+                          .join(" — ")}
+                      >
+                        <Info className="h-3 w-3" /> a ficha mudou
+                      </span>
+                    )}
                     {renewing && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 px-2 py-0.5 text-[10px] text-amber-600 dark:text-amber-400">
                         <AlertTriangle className="h-3 w-3" /> a renovar

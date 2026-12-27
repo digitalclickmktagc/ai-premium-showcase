@@ -108,7 +108,7 @@ describe("SupabaseService — authenticated reads", () => {
     await svc.getDatabase();
 
     // 40 since migração 021 added client_contact to the first load.
-    expect(calls).toHaveLength(40);
+    expect(calls).toHaveLength(43);
     for (const c of calls) {
       expect(c.headers.apikey).toBe(KEY);
       expect(c.headers.Authorization).toBe("Bearer user-access-token");
@@ -151,6 +151,9 @@ describe("SupabaseService — authenticated reads", () => {
       `${URL}/rest/v1/briefing_form?select=*&order=created_at.desc`,
       `${URL}/rest/v1/form_response?select=*&order=at.desc`,
       `${URL}/rest/v1/agency_settings?select=*&limit=1`,
+      `${URL}/rest/v1/crm_stage?select=*&order=phase.asc,position.asc`,
+      `${URL}/rest/v1/field_definition?select=*&order=scope.asc,position.asc`,
+      `${URL}/rest/v1/field_value?select=*`,
       `${URL}/rest/v1/ai_settings?select=*&limit=1`,
       `${URL}/rest/v1/crm_block?select=*`,
       `${URL}/rest/v1/contracting_process?select=*`,
@@ -167,6 +170,9 @@ describe("SupabaseService — authenticated reads", () => {
       posts: [],
       boardStages: [],
       clientContacts: [],
+      crmStages: [],
+      fieldDefinitions: [],
+      fieldValues: [],
       automationRules: [],
       appointments: [],
       bookings: [],

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { startOfMonth } from "date-fns";
 import { toast } from "sonner";
-import { CalendarDays, CalendarX2, Columns3, Plus } from "lucide-react";
+import { CalendarDays, CalendarX2, Columns3, Plus, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -24,8 +24,6 @@ import BoardView from "../components/BoardView";
 import MonthNavigator from "../components/MonthNavigator";
 import PostModal from "../components/PostModal";
 import ShareLink from "../components/ShareLink";
-import AutomationPanel from "../components/AutomationPanel";
-import StagesPanel from "../components/StagesPanel";
 import StatusLegend from "../components/StatusLegend";
 import EmptyState from "../components/EmptyState";
 
@@ -211,10 +209,20 @@ export default function CalendarPage() {
         />
       </div>
 
-      {/* Board columns + stage automations */}
-      <div className="mb-5 grid gap-3 lg:grid-cols-2">
-        <StagesPanel calendarId={calendar.id} />
-        <AutomationPanel calendarId={calendar.id} />
+      {/*
+        Parte 2 do pedido: a visualização principal não carrega mais botão de
+        criar, renomear, reordenar nem excluir coluna. Isso mora em
+        Configurações, onde há Salvar e Cancelar.
+      */}
+      <div className="mb-5">
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1"
+          onClick={() => navigate(`/app/configuracoes?aba=quadro&calendario=${calendar.id}`)}
+        >
+          <SlidersHorizontal className="h-4 w-4" /> Configurar colunas e automações
+        </Button>
       </div>
 
       {/* Toolbar */}

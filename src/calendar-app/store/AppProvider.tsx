@@ -25,6 +25,12 @@ import type {
   WebhookDelivery,
   WebhookSubscription,
   AiSettings,
+  AgencyProfile,
+  DealPhase,
+  CrmStage,
+  FieldValue,
+  FieldScope,
+  FieldDefinition,
   HealthWeights,
   Project,
   Squad,
@@ -81,6 +87,7 @@ import {
 } from "../automation";
 import { addDays } from "date-fns";
 import { toDayISO } from "../utils";
+import { defaultStages } from "../crm";
 
 interface PostFilter {
   /** Include soft-deleted posts (default false). */
@@ -212,6 +219,20 @@ interface AppContextValue {
   saveSquad: (s: Squad) => Promise<Squad>;
   deleteSquad: (id: string) => Promise<void>;
   saveHealthWeights: (w: HealthWeights) => Promise<void>;
+  agency?: AgencyProfile;
+  saveAgencyProfile: (p: AgencyProfile) => Promise<void>;
+  /** Etapa 6: funnel stages, now data instead of code. */
+  crmStages: CrmStage[];
+  saveCrmStages: (
+    phase: DealPhase,
+    stages: CrmStage[],
+    moves: Record<string, string>,
+  ) => Promise<void>;
+  /** Etapa 9: custom fields. */
+  fieldDefinitions: FieldDefinition[];
+  fieldValues: FieldValue[];
+  saveFieldDefinitions: (scope: FieldScope, fields: FieldDefinition[]) => Promise<void>;
+  saveFieldValue: (definitionId: string, recordId: string, value?: string) => Promise<void>;
   saveAiSettings: (s: AiSettings) => Promise<void>;
 
   // dossiê estratégico
@@ -333,6 +354,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [forms, setForms] = useState<BriefingForm[]>([]);
   const [formResponses, setFormResponses] = useState<FormResponse[]>([]);
   const [healthWeights, setHealthWeights] = useState<HealthWeights | undefined>();
+  const [agency, setAgency] = useState<AgencyProfile | undefined>();
+  const [crmStages, setCrmStages] = useState<CrmStage[]>(() => defaultStages());
+  const [fieldDefinitions, setFieldDefinitions] = useState<FieldDefinition[]>([]);
+  const [fieldValues, setFieldValues] = useState<FieldValue[]>([]);
   const [aiSettings, setAiSettings] = useState<AiSettings | undefined>();
   const [blocks, setBlocks] = useState<ContactBlock[]>([]);
   const [processes, setProcesses] = useState<ContractingProcess[]>([]);
@@ -391,6 +416,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setForms(db.forms ?? []);
     setFormResponses(db.formResponses ?? []);
     setHealthWeights(db.healthWeights);
+    setAgency(db.agency);
+    // Um banco sem etapas gravadas ainda precisa de um funil na tela.
+    setCrmStages(db.crmStages?.length ? db.crmStages : defaultStages());
+    setFieldDefinitions(db.fieldDefinitions ?? []);
+    setFieldValues(db.fieldValues ?? []);
     setAiSettings(db.aiSettings);
     setBlocks(db.blocks ?? []);
     setProcesses(db.processes ?? []);
@@ -923,6 +953,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saveHealthWeights = useCallback(
     async (w: HealthWeights) => {
       await service.saveHealthWeights(w);
+      await refresh();
+    },
+    [service, refresh],
+  );
+  const saveAgencyProfile = useCallback(
+    async (p: AgencyProfile) => {
+      await service.saveAgencyProfile(p);
+      await refresh();
+    },
+    [service, refresh],
+  );
+  const saveCrmStages = useCallback(
+    async (phase: DealPhase, stages: CrmStage[], moves: Record<string, string>) => {
+      await service.saveCrmStages(phase, stages, moves);
+      await refresh();
+    },
+    [service, refresh],
+  );
+  const saveFieldDefinitions = useCallback(
+    async (scope: FieldScope, fields: FieldDefinition[]) => {
+      await service.saveFieldDefinitions(scope, fields);
+      await refresh();
+    },
+    [service, refresh],
+  );
+  const saveFieldValue = useCallback(
+    async (definitionId: string, recordId: string, value?: string) => {
+      await service.saveFieldValue(definitionId, recordId, value);
       await refresh();
     },
     [service, refresh],
@@ -1604,6 +1662,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveForm,
     deleteForm,
     healthWeights,
+    agency,
+    crmStages,
+    fieldDefinitions,
+    fieldValues,
     aiSettings,
     saveStatementLines,
     deleteStatementLine,
@@ -1612,6 +1674,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveSquad,
     deleteSquad,
     saveHealthWeights,
+    saveAgencyProfile,
+    saveCrmStages,
+    saveFieldDefinitions,
+    saveFieldValue,
     saveAiSettings,
     saveDossierTemplate,
     saveDossier,

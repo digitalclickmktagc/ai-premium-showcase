@@ -351,3 +351,159 @@ describe("LocalStorageService — workspace do card (checklist, comentários, an
     expect(raw).not.toContain("segredo");
   });
 });
+
+describe("Etapa 6/7 — o funil guardado em dados", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("um banco sem etapas nasce com as 11 que estavam no código", async () => {
+    const svc = new LocalStorageService();
+    const db = await svc.getDatabase();
+    expect(db.crmStages).toHaveLength(11);
+    expect(db.crmStages?.filter((s) => s.phase === "prospeccao")).toHaveLength(4);
+    expect(db.crmStages?.find((s) => s.kind === "ganho")?.name).toBe("Ganho");
+  });
+
+  it("renomear e reordenar vale só depois de salvar", async () => {
+    const svc = new LocalStorageService();
+    const antes = (await svc.getDatabase()).crmStages!;
+    const oportunidade = antes
+      .filter((s) => s.phase === "oportunidade")
+      .sort((a, b) => a.order - b.order);
+
+    const editado = [...oportunidade];
+    editado[0] = { ...editado[0], name: "Entrou agora" };
+    [editado[1], editado[2]] = [editado[2], editado[1]];
+
+    await svc.saveCrmStages("oportunidade", editado.map((s, i) => ({ ...s, order: i })), {});
+
+    const depois = (await svc.getDatabase()).crmStages!
+      .filter((s) => s.phase === "oportunidade")
+      .sort((a, b) => a.order - b.order);
+    expect(depois[0].name).toBe("Entrou agora");
+    expect(depois[1].name).toBe(oportunidade[2].name);
+    // O outro funil não foi tocado.
+    const prospeccao = (await svc.getDatabase()).crmStages!.filter(
+      (s) => s.phase === "prospeccao",
+    );
+    expect(prospeccao).toHaveLength(4);
+  });
+
+  it("etapa com negócios dentro NÃO sai sem dizer para onde eles vão", async () => {
+    const svc = new LocalStorageService();
+    const db = await svc.getDatabase();
+    const stages = db.crmStages!.filter((s) => s.phase === "oportunidade");
+    const comNegocio = db.deals!.find((d) => d.phase === "oportunidade");
+    expect(comNegocio).toBeDefined();
+
+    const semEla = stages.filter((s) => s.id !== comNegocio!.stageId);
+    await expect(svc.saveCrmStages("oportunidade", semEla, {})).rejects.toThrow(
+      /para onde eles vão/i,
+    );
+    // E o funil continua intacto depois da recusa.
+    const depois = (await svc.getDatabase()).crmStages!.filter(
+      (s) => s.phase === "oportunidade",
+    );
+    expect(depois).toHaveLength(stages.length);
+  });
+
+  it("com destino escolhido, os negócios são movidos e nada é apagado", async () => {
+    const svc = new LocalStorageService();
+    const db = await svc.getDatabase();
+    const stages = db.crmStages!.filter((s) => s.phase === "oportunidade");
+    const origem = db.deals!.find((d) => d.phase === "oportunidade")!.stageId;
+    const destino = stages.find((s) => s.id !== origem)!.id;
+    const quantos = db.deals!.filter((d) => d.stageId === origem).length;
+    const totalAntes = db.deals!.length;
+
+    await svc.saveCrmStages(
+      "oportunidade",
+      stages.filter((s) => s.id !== origem),
+      { [origem]: destino },
+    );
+
+    const depois = await svc.getDatabase();
+    expect(depois.deals).toHaveLength(totalAntes);
+    expect(depois.deals!.filter((d) => d.stageId === origem)).toHaveLength(0);
+    expect(
+      depois.deals!.filter((d) => d.stageId === destino).length,
+    ).toBeGreaterThanOrEqual(quantos);
+  });
+
+  it("etapa vazia sai sem precisar de destino", async () => {
+    const svc = new LocalStorageService();
+    const db = await svc.getDatabase();
+    const stages = db.crmStages!.filter((s) => s.phase === "prospeccao");
+    const vazia = stages.find((s) => !db.deals!.some((d) => d.stageId === s.id));
+    expect(vazia).toBeDefined();
+    await svc.saveCrmStages("prospeccao", stages.filter((s) => s.id !== vazia!.id), {});
+    const depois = (await svc.getDatabase()).crmStages!.filter(
+      (s) => s.phase === "prospeccao",
+    );
+    expect(depois.map((s) => s.id)).not.toContain(vazia!.id);
+  });
+});
+
+describe("Etapa 9 — campos personalizados", () => {
+  beforeEach(() => localStorage.clear());
+
+  const campo = (p: Record<string, unknown> = {}) => ({
+    id: "fd-1",
+    scope: "cliente" as const,
+    label: "Porte",
+    kind: "selecao" as const,
+    options: ["Pequeno", "Grande"],
+    required: false,
+    order: 0,
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+    ...p,
+  });
+
+  it("cria campo e grava valor por registro", async () => {
+    const svc = new LocalStorageService();
+    await svc.saveFieldDefinitions("cliente", [campo()]);
+    await svc.saveFieldValue("fd-1", "cli-1", "Grande");
+    await svc.saveFieldValue("fd-1", "cli-2", "Pequeno");
+    const db = await svc.getDatabase();
+    expect(db.fieldDefinitions).toHaveLength(1);
+    expect(db.fieldValues).toHaveLength(2);
+  });
+
+  it("gravar duas vezes o mesmo campo no mesmo registro atualiza, não duplica", async () => {
+    const svc = new LocalStorageService();
+    await svc.saveFieldDefinitions("cliente", [campo()]);
+    await svc.saveFieldValue("fd-1", "cli-1", "Grande");
+    await svc.saveFieldValue("fd-1", "cli-1", "Pequeno");
+    const db = await svc.getDatabase();
+    expect(db.fieldValues).toHaveLength(1);
+    expect(db.fieldValues![0].value).toBe("Pequeno");
+  });
+
+  it("excluir o campo leva junto os valores dele, e só os dele", async () => {
+    const svc = new LocalStorageService();
+    await svc.saveFieldDefinitions("cliente", [campo(), campo({ id: "fd-2", label: "Nicho" })]);
+    await svc.saveFieldValue("fd-1", "cli-1", "Grande");
+    await svc.saveFieldValue("fd-2", "cli-1", "Food");
+    await svc.saveFieldDefinitions("cliente", [campo({ id: "fd-2", label: "Nicho" })]);
+    const db = await svc.getDatabase();
+    expect(db.fieldDefinitions!.map((f) => f.id)).toEqual(["fd-2"]);
+    expect(db.fieldValues!.map((v) => v.definitionId)).toEqual(["fd-2"]);
+  });
+
+  it("mexer nos campos de um escopo não mexe nos de outro", async () => {
+    const svc = new LocalStorageService();
+    await svc.saveFieldDefinitions("cliente", [campo()]);
+    await svc.saveFieldDefinitions("negocio", [campo({ id: "fd-9", scope: "negocio" })]);
+    await svc.saveFieldDefinitions("cliente", []);
+    const db = await svc.getDatabase();
+    expect(db.fieldDefinitions!.map((f) => f.id)).toEqual(["fd-9"]);
+  });
+
+  it("valor em branco é guardado como ausente, não como texto vazio", async () => {
+    const svc = new LocalStorageService();
+    await svc.saveFieldDefinitions("cliente", [campo()]);
+    await svc.saveFieldValue("fd-1", "cli-1", "   ");
+    const db = await svc.getDatabase();
+    expect(db.fieldValues![0].value).toBeUndefined();
+  });
+});

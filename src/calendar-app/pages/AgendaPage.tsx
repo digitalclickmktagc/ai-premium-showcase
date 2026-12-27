@@ -14,14 +14,13 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  SlidersHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import AdminLayout from "../components/AdminLayout";
 import AppointmentDialog from "../components/AppointmentDialog";
-import BookingSettings from "../components/BookingSettings";
-import MarkedDatesPanel from "../components/MarkedDatesPanel";
 import { useApp } from "../store/AppProvider";
 import {
   KIND_LABEL,
@@ -342,9 +341,15 @@ export default function AgendaPage() {
         </div>
       )}
 
-      <div className="mt-5 grid gap-3 lg:grid-cols-2">
-        <MarkedDatesPanel month={toDayISO(cursor).slice(0, 7)} />
-        <BookingSettings />
+      <div className="mt-5">
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1"
+          onClick={() => navigate("/app/configuracoes?aba=agenda")}
+        >
+          <SlidersHorizontal className="h-4 w-4" /> Configurar datas marcadas e reservas
+        </Button>
       </div>
 
       <AppointmentDialog

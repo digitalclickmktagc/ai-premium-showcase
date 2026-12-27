@@ -24,6 +24,12 @@ import type {
   DossierTemplate,
   FormResponse,
   AiSettings,
+  AgencyProfile,
+  CrmStage,
+  FieldValue,
+  FieldScope,
+  FieldDefinition,
+  DealPhase,
   HealthWeights,
   Idea,
   MonthlyPlan,
@@ -152,6 +158,43 @@ const toClientContact = (r: any): ClientContact => ({
   lawfulBasis: r.lawful_basis ?? undefined,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
+});
+const toFieldDefinition = (r: any): FieldDefinition => ({
+  id: r.id,
+  scope: r.scope,
+  label: r.label,
+  kind: r.kind,
+  options: Array.isArray(r.options) ? r.options : [],
+  boundTo: r.bound_to ?? undefined,
+  required: r.required ?? false,
+  order: r.position ?? 0,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+const toFieldValue = (r: any): FieldValue => ({
+  id: r.id,
+  definitionId: r.definition_id,
+  recordId: r.record_id,
+  value: r.value ?? undefined,
+  updatedAt: r.updated_at,
+});
+const toCrmStage = (r: any): CrmStage => ({
+  id: r.id,
+  phase: r.phase,
+  name: r.name,
+  order: r.position,
+  kind: r.kind,
+  defaultProbability: r.default_probability ?? 0,
+  requiresProposal: r.requires_proposal || undefined,
+});
+const crmStageRow = (s: CrmStage, phase: DealPhase) => ({
+  id: s.id,
+  phase,
+  name: s.name.trim(),
+  position: s.order,
+  kind: s.kind,
+  default_probability: s.defaultProbability,
+  requires_proposal: s.requiresProposal ?? false,
 });
 const toCalendar = (r: any): Calendar => ({
   id: r.id,
@@ -934,6 +977,9 @@ export class SupabaseService implements DataService {
         posts: [],
         boardStages: [],
         clientContacts: [],
+        crmStages: [],
+      fieldDefinitions: [],
+      fieldValues: [],
         automationRules: [],
         appointments: [],
         bookings: [],
@@ -1005,6 +1051,9 @@ export class SupabaseService implements DataService {
       forms,
       formResponses,
       agencySettings,
+      crmStageRows,
+      fieldDefRows,
+      fieldValueRows,
       aiSettings,
       blocks,
       processes,
@@ -1051,6 +1100,9 @@ export class SupabaseService implements DataService {
         this.rest<any[]>("briefing_form?select=*&order=created_at.desc"),
         this.rest<any[]>("form_response?select=*&order=at.desc"),
         this.rest<any[]>("agency_settings?select=*&limit=1"),
+        this.rest<any[]>("crm_stage?select=*&order=phase.asc,position.asc"),
+        this.rest<any[]>("field_definition?select=*&order=scope.asc,position.asc"),
+        this.rest<any[]>("field_value?select=*"),
         this.rest<any[]>("ai_settings?select=*&limit=1"),
         this.rest<any[]>("crm_block?select=*"),
         this.rest<any[]>("contracting_process?select=*"),
@@ -1091,7 +1143,24 @@ export class SupabaseService implements DataService {
       webhookDeliveries: webhookDeliveries.map(toWebhookDelivery),
       forms: forms.map(toForm),
       formResponses: formResponses.map(toFormResponse),
+      crmStages: crmStageRows.map(toCrmStage),
+      fieldDefinitions: fieldDefRows.map(toFieldDefinition),
+      fieldValues: fieldValueRows.map(toFieldValue),
       healthWeights: agencySettings[0]?.health_weights ?? undefined,
+      agency: agencySettings[0]
+        ? {
+            name: agencySettings[0].name ?? undefined,
+            document: agencySettings[0].document ?? undefined,
+            email: agencySettings[0].email ?? undefined,
+            phone: agencySettings[0].phone ?? undefined,
+            address: agencySettings[0].address ?? undefined,
+            city: agencySettings[0].city ?? undefined,
+            signerName: agencySettings[0].signer_name ?? undefined,
+            signerRole: agencySettings[0].signer_role ?? undefined,
+            pixKey: agencySettings[0].pix_key ?? undefined,
+            bankDetails: agencySettings[0].bank_details ?? undefined,
+          }
+        : undefined,
       aiSettings: aiSettings[0]
         ? {
             enabled: Boolean(aiSettings[0].enabled),
@@ -1722,6 +1791,129 @@ export class SupabaseService implements DataService {
         daily_limit: Math.min(10_000, Math.max(1, Math.round(settings.dailyLimit))),
         allowed: settings.allowed,
         updated_at: new Date().toISOString(),
+      }),
+    });
+  }
+
+  /**
+   * Etapa 7: the whole funnel is replaced in one go, because the config screen
+   * is a draft the person saves once. Deals are moved first, so a deal is never
+   * left pointing at a stage that no longer exists.
+   */
+  async saveFieldDefinitions(
+    scope: FieldScope,
+    fields: FieldDefinition[],
+  ): Promise<void> {
+    const atuais = await this.rest<any[]>(
+      `field_definition?select=id&scope=eq.${encodeURIComponent(scope)}`,
+    );
+    const ficam = new Set(fields.map((f) => f.id));
+    if (fields.length) {
+      await this.rest<void>("field_definition", {
+        method: "POST",
+        headers: { Prefer: "return=minimal,resolution=merge-duplicates" },
+        body: JSON.stringify(
+          fields.map((f, i) => ({
+            id: f.id,
+            scope,
+            label: f.label.trim(),
+            kind: f.kind,
+            options: f.options,
+            bound_to: f.boundTo ?? null,
+            required: f.required,
+            position: i,
+          })),
+        ),
+      });
+    }
+    // O cascade apaga os valores junto, que é o certo: campo que não existe
+    // mais não deve deixar valor órfão no banco.
+    for (const r of atuais.filter((r) => !ficam.has(r.id))) {
+      await this.rest<void>(`field_definition?id=eq.${encodeURIComponent(r.id)}`, {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      });
+    }
+  }
+
+  async saveFieldValue(
+    definitionId: string,
+    recordId: string,
+    value?: string,
+  ): Promise<void> {
+    await this.rest<void>("field_value?on_conflict=definition_id,record_id", {
+      method: "POST",
+      headers: { Prefer: "return=minimal,resolution=merge-duplicates" },
+      body: JSON.stringify({
+        definition_id: definitionId,
+        record_id: recordId,
+        value: value?.trim() ? value.trim() : null,
+      }),
+    });
+  }
+
+  async saveCrmStages(
+    phase: DealPhase,
+    stages: CrmStage[],
+    moves: Record<string, string>,
+  ): Promise<void> {
+    const atuais = await this.rest<any[]>(
+      `crm_stage?select=id&phase=eq.${encodeURIComponent(phase)}`,
+    );
+    const ficam = new Set(stages.map((s) => s.id));
+    const saem = atuais.map((r) => r.id as string).filter((id) => !ficam.has(id));
+
+    for (const id of saem) {
+      const destino = moves[id];
+      if (!destino) {
+        // Safe by default: without a destination the deals would be orphaned.
+        const [{ count } = { count: 0 }] = await this.rest<any[]>(
+          `crm_deal?select=count&stage_id=eq.${encodeURIComponent(id)}`,
+        );
+        if (Number(count) > 0) {
+          throw new Error(
+            "Uma etapa que ainda tem negócios não pode sair sem dizer para onde eles vão.",
+          );
+        }
+        continue;
+      }
+      await this.rest<void>(`crm_deal?stage_id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ stage_id: destino }),
+      });
+    }
+
+    await this.rest<void>("crm_stage", {
+      method: "POST",
+      headers: { Prefer: "return=minimal,resolution=merge-duplicates" },
+      body: JSON.stringify(stages.map((s) => crmStageRow(s, phase))),
+    });
+
+    for (const id of saem) {
+      await this.rest<void>(`crm_stage?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      });
+    }
+  }
+
+  async saveAgencyProfile(profile: AgencyProfile): Promise<void> {
+    await this.rest<void>("agency_settings", {
+      method: "POST",
+      headers: { Prefer: "return=minimal,resolution=merge-duplicates" },
+      body: JSON.stringify({
+        id: 1,
+        name: profile.name ?? null,
+        document: profile.document ?? null,
+        email: profile.email ?? null,
+        phone: profile.phone ?? null,
+        address: profile.address ?? null,
+        city: profile.city ?? null,
+        signer_name: profile.signerName ?? null,
+        signer_role: profile.signerRole ?? null,
+        pix_key: profile.pixKey ?? null,
+        bank_details: profile.bankDetails ?? null,
       }),
     });
   }
