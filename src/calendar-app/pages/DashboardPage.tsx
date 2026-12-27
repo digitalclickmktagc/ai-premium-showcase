@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import AdminLayout from "../components/AdminLayout";
 import ClientFormDialog from "../components/ClientFormDialog";
 import ShareLink from "../components/ShareLink";
@@ -83,12 +84,13 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold sm:text-3xl">Clientes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="ds-h1">Clientes</h1>
+          <p className="ds-small mt-1">
             Gerencie os calendários editoriais de cada cliente.
           </p>
         </div>
-        <Button onClick={() => setNewOpen(true)} className="gap-1.5">
+        {/* §6: um único botão primário nesta área. Os dos cards são secundários. */}
+        <Button onClick={() => setNewOpen(true)} className="h-9 gap-2 rounded-sm">
           <Plus className="h-4 w-4" /> Novo cliente
         </Button>
       </div>
@@ -108,10 +110,10 @@ export default function DashboardPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar cliente..."
-            className="h-9 w-full sm:w-56"
+            className="h-9 w-full rounded-sm sm:w-56"
           />
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 w-[150px]">
+            <SelectTrigger className="h-9 w-auto min-w-[168px] rounded-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -126,7 +128,7 @@ export default function DashboardPage() {
           </Select>
           {segments.length > 0 && (
             <Select value={segmentFilter} onValueChange={setSegmentFilter}>
-              <SelectTrigger className="h-9 w-[160px]">
+              <SelectTrigger className="h-9 w-auto min-w-[168px] rounded-sm">
                 <SelectValue placeholder="Segmento" />
               </SelectTrigger>
               <SelectContent>
@@ -139,7 +141,7 @@ export default function DashboardPage() {
               </SelectContent>
             </Select>
           )}
-          <span className="text-xs text-muted-foreground">
+          <span className="ds-small ds-num">
             {sorted.length} de {clients.length}
           </span>
         </div>
@@ -152,7 +154,7 @@ export default function DashboardPage() {
           title="Nenhum cliente ainda"
           description="Crie seu primeiro cliente para começar a montar o calendário editorial."
           action={
-            <Button onClick={() => setNewOpen(true)} className="gap-1.5">
+            <Button onClick={() => setNewOpen(true)} className="h-9 gap-2 rounded-sm">
               <Plus className="h-4 w-4" /> Criar cliente
             </Button>
           }
@@ -170,20 +172,28 @@ export default function DashboardPage() {
             return (
               <div
                 key={client.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/30"
+                className={cn(
+                  // §4: raio de 10px e borda de 1px definem o card. Sem sombra.
+                  "group flex flex-col overflow-hidden rounded-lg border border-border bg-card",
+                  "transition-colors duration-fast hover:border-brand/40",
+                  // §6: o card do cliente fixado é maior, para a grade não ser
+                  // uma repetição infinita do mesmo bloco.
+                  client.pinned && "sm:col-span-2",
+                )}
               >
-                <div className="h-1.5 w-full" style={{ backgroundColor: client.color }} />
+                {/* §6: barra de cliente fina, 3px */}
+                <div className="h-[3px] w-full" style={{ backgroundColor: client.color }} />
                 <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-start gap-3">
                     <Avatar client={client} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="min-w-0 flex-1 truncate font-display text-base font-semibold">
+                        <h3 className="ds-h3 min-w-0 flex-1 truncate">
                           {client.name}
                         </h3>
                         <StatusChip client={client} />
                       </div>
-                      <p className="truncate text-xs text-muted-foreground">
+                      <p className="ds-small truncate">
                         {[client.handle, client.segment].filter(Boolean).join(" · ") || "—"}
                       </p>
                     </div>
@@ -196,7 +206,7 @@ export default function DashboardPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                      className="h-8 w-8 rounded-sm text-muted-foreground opacity-0 transition-opacity duration-fast group-hover:opacity-100"
                       onClick={() => setEditClient(client)}
                       title="Editar cliente"
                     >
@@ -204,7 +214,7 @@ export default function DashboardPage() {
                     </Button>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                  <div className="ds-small mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <HealthPill posts={clientPosts} client={client} />
                     <span className="inline-flex items-center gap-1.5">
                       <Circle className="h-3 w-3" style={{ color: client.color }} />
@@ -220,7 +230,8 @@ export default function DashboardPage() {
 
                   <div className="mt-4 flex items-center gap-2">
                     <Button
-                      className="flex-1"
+                      variant="outline"
+                      className="h-9 flex-1 rounded-sm border-border-strong"
                       size="sm"
                       onClick={() => navigate(`/app/calendars/${cal.id}`)}
                     >
@@ -251,9 +262,9 @@ export default function DashboardPage() {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl border border-border bg-card px-4 py-3">
-      <p className="font-display text-2xl font-bold">{value}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+    <div className="rounded-lg border border-border bg-card px-4 py-3">
+      <p className="ds-display ds-num">{value}</p>
+      <p className="ds-label mt-1 text-ink-muted">{label}</p>
     </div>
   );
 }
@@ -264,7 +275,7 @@ function Avatar({ client }: { client: Client }) {
       <img
         src={client.logoUrl}
         alt={client.name}
-        className="h-10 w-10 shrink-0 rounded-xl object-cover"
+        className="h-10 w-10 shrink-0 rounded-sm object-cover"
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).style.display = "none";
         }}
@@ -273,7 +284,7 @@ function Avatar({ client }: { client: Client }) {
   }
   return (
     <div
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
+      className="ds-label flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-white"
       style={{ backgroundColor: client.color }}
     >
       {initials(client.name)}

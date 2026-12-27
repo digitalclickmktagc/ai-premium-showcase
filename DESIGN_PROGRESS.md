@@ -412,3 +412,53 @@ só entra quando os componentes forem tocados.
 
 **Sugestão do próprio DESIGN.md (§11):** antes de aplicar no sistema todo,
 refazer **uma** tela — ele sugere "Todos os clientes" — e comparar com a atual.
+
+
+---
+
+# Amostra — tela "Todos os clientes"
+
+Feita a pedido do usuário, seguindo a sugestão da §11 do próprio DESIGN.md:
+refazer **uma** tela e comparar antes de aplicar no sistema todo.
+
+**Um único arquivo alterado:** `src/calendar-app/pages/DashboardPage.tsx`
+(+31 −20). Nenhum componente compartilhado foi tocado, de propósito, para as
+outras 24 telas ficarem exatamente como estavam e a comparação ser limpa.
+
+## O que o guia pedia e agora está medido na tela
+
+| Regra | Onde | Medido |
+|---|---|---|
+| §3 H1: 24/32, Outfit 600 | "Clientes" | **24px / 32px / 600 / Outfit** |
+| §3 Display: 32/40 | números 3, 2, 12, 3 | **32px / 40px**, `tabular-nums` |
+| §3 H3: 15/22, Inter 600 | nome do cliente | **15px / 22px / 600 / Inter** |
+| §4 raio de 10px em card | cards de cliente e de número | **10px** |
+| §4 borda fina, sem sombra | idem | `box-shadow: none` |
+| §6 barra de cliente fina (3px) | topo do card | **3px** (era 6px) |
+| §6 filtro não trunca "Ativos e…" | filtro de situação | **168px, não truncado** |
+| §6 um botão primário por área | área principal | **1** ("Novo cliente") |
+
+O filtro truncado era o exemplo literal da §6 do guia, e estava acontecendo
+de verdade nesta tela.
+
+## Mudanças que se veem
+
+- **Hierarquia:** os números passaram de 24px para 32px e os rótulos para a
+  escala de rótulo. O título virou 24px Outfit em vez de 24–30px em negrito.
+- **Menos bolha:** cards de 16px para 10px de raio, avatares de 12px para 6px,
+  botões de 6px.
+- **Menos roxo:** "Abrir calendário" deixou de ser botão primário em cada card.
+  Com três clientes eram quatro botões roxos na tela; agora é um.
+- **§6, cards não todos iguais:** o cliente **fixado** passa a ocupar o dobro da
+  largura. Com nenhum fixado a grade parece igual — fixe um cliente para ver.
+
+## O que NÃO foi tocado nesta amostra
+
+Tudo que mora em componente compartilhado, porque mudaria as outras telas:
+
+- Largura do menu lateral (288px, guia pede 232px)
+- Aviso de ambiente de teste (pílula âmbar, guia pede faixa discreta)
+- Estilo base de `Button`, `Input`, `Select`, `Badge` em `src/components/ui/`
+- As 150 classes de cor do Tailwind nas outras telas
+
+Isso é o `/ds-3-componentes` (base) e o `/ds-4-telas` (as outras 24).
