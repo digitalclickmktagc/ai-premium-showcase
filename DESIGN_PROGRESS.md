@@ -15,6 +15,25 @@ Fonte da verdade: `DESIGN.md` na raiz.
 
 ---
 
+## Decisão do usuário — vale para todas as etapas
+
+> **"Não mexa em navegação, apenas na estética mesmo."** (27/12/2026)
+
+Em qualquer etapa daqui em diante:
+
+- **Não alterar a navegação.** A barra lateral fica com os 16 itens e os 6
+  blocos que tem hoje, nos mesmos lugares. **Não condensar em 5 grupos**, que é
+  o que a seção 6 do DESIGN.md pede — esse item está **dispensado por decisão
+  do usuário**, e o DESIGN.md diz que em conflito vale o pedido do usuário.
+- **Não mudar rota, menu, ordem de item nem nome de tela.** Onde cada coisa é
+  encontrada continua igual.
+- **Vale mexer na aparência da barra lateral:** cor do item ativo, fundo roxo
+  suave, tipografia, espaçamento, largura, estado de passagem do mouse.
+- Se alguma mudança visual só for possível mexendo em navegação, **pare e
+  pergunte** em vez de fazer.
+
+---
+
 # Etapa 1 — Diagnóstico
 
 Nenhuma linha de código do projeto foi alterada nesta etapa.
@@ -108,8 +127,11 @@ os dois: a landing pode continuar como está; o painel é que precisa limpar.
 - **`prefers-reduced-motion` não é respeitado** em lugar nenhum (seção 5).
 - **Barra lateral:** 16 itens em 6 blocos (Hoje, Todos os clientes, PRODUÇÃO,
   ESTRATÉGIA, NEGÓCIO, FERRAMENTAS, CLIENTES). O DESIGN.md pede **no máximo 5
-  grupos**. Largura hoje `w-72` (288px) e `w-64` (256px); o pedido é 232px.
-  **Não existe versão só de ícones (64px).**
+  grupos** — **dispensado por decisão do usuário** (ver topo): agrupar é
+  navegação, não estética. Largura hoje `w-72` (288px) e `w-64` (256px); o
+  pedido é 232px — **essa parte vale**, porque largura é aparência. A versão só
+  de ícones (64px) não existe e **fica de fora**, por esconder os rótulos e
+  mudar como a pessoa se localiza.
 - **Raios:** `--radius: 0.75rem` (12px). O DESIGN.md pede 6px, 10px e 14px.
   Os 73 `rounded-full` precisam ser conferidos um a um — em ponto de status é
   correto, em botão vira "pílula por todo lado".
@@ -164,7 +186,7 @@ sugere:
 | **Quebrar o que acabou de ser testado** | O sistema tem **749 testes** passando e acabou de receber as 9 etapas do cadastro único | Rodar `npx vitest run` ao fim de cada etapa; o skill já manda commitar por etapa |
 | **Mexer na landing page sem querer** | Ela compartilha o `index.css` e depende de gradiente, glow e vidro | Toda regra nova dentro de `body.calendar-route`; não remover token antigo na Etapa 2 |
 | **Tema escuro hoje é preto puro** | `:root` vale para a landing **e** para o painel no escuro | Na Etapa 2, definir o escuro do painel em `body.calendar-route[data-theme="dark"]`, sem tocar no `:root` |
-| **Condensar a barra lateral mexe em navegação** | Passar de 6 blocos para 5 grupos muda onde cada tela é encontrada | É mudança de estrutura, não só de aparência: **parar e perguntar** antes, como as regras do skill exigem |
+| ~~Condensar a barra lateral~~ | — | **Resolvido:** o usuário decidiu não mexer em navegação. Ver "Decisão do usuário" no topo. O risco deixou de existir porque o trabalho não será feito. |
 | **As 5 telas públicas são contratos e propostas** | O que o cliente final assina e lê | Tratar por último e com cuidado redobrado; não alterar texto nenhum, só aparência |
 | **Trocar Bricolage por Outfit muda a altura dos títulos** | Métricas de fonte diferentes podem reflowar telas densas | Conferir as telas mais densas (CRM, Financeiro, Pauta) logo depois da Etapa 2 |
 | **Contraste no tema claro** | O DESIGN.md exige 4.5:1 e `--text-faint` é `#8C86A0` | Medir na Etapa 5, nos dois temas |
