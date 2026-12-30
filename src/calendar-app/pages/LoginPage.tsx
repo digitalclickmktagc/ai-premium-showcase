@@ -8,12 +8,15 @@ import { Label } from "@/components/ui/label";
 import { useApp } from "../store/AppProvider";
 import { ThemeToggle } from "../theme";
 
-const DEMO_EMAIL =
-  (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim() ||
-  "admin@digitalclick.com";
-const DEMO_PASSWORD =
-  (import.meta.env.VITE_ADMIN_PASSWORD as string | undefined) || "nexa2026";
 const IS_DEMO = !import.meta.env.VITE_SUPABASE_URL;
+/**
+ * Nenhuma credencial fica escrita aqui. Um literal acabaria dentro do pacote
+ * que o navegador baixa, legível por qualquer visitante do site publicado.
+ * Quando este build não tem credencial definida, a demonstração entra com um
+ * botão só — não há senha para expor.
+ */
+const DEMO_ABERTA =
+  IS_DEMO && !(import.meta.env.VITE_ADMIN_PASSWORD as string | undefined);
 
 export default function LoginPage() {
   const { session, login, serviceName } = useApp();
@@ -21,8 +24,8 @@ export default function LoginPage() {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? "/app";
 
-  const [email, setEmail] = useState(IS_DEMO ? DEMO_EMAIL : "");
-  const [password, setPassword] = useState(IS_DEMO ? DEMO_PASSWORD : "");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -67,6 +70,8 @@ export default function LoginPage() {
           onSubmit={submit}
           className="space-y-4 rounded-2xl border border-border bg-card p-6 backdrop-blur"
         >
+          {!DEMO_ABERTA && (
+          <>
           <div className="space-y-1.5">
             <Label htmlFor="email">E-mail</Label>
             <Input
@@ -91,17 +96,21 @@ export default function LoginPage() {
               required
             />
           </div>
+          </>
+          )}
           <Button type="submit" className="w-full" disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Entrar
+            {DEMO_ABERTA ? "Entrar na demonstração" : "Entrar"}
           </Button>
 
           {IS_DEMO && (
             <div className="rounded-lg border border-primary/20 bg-primary/[0.06] px-3 py-2 text-xs text-muted-foreground">
               <p className="font-medium text-foreground/80">Modo demonstração</p>
               <p>
-                Credenciais pré-preenchidas · dados salvos apenas neste
-                navegador ({serviceName}).
+                {DEMO_ABERTA
+                  ? "Dados fictícios, salvos apenas neste navegador"
+                  : "Dados salvos apenas neste navegador"}{" "}
+                ({serviceName}).
               </p>
             </div>
           )}
