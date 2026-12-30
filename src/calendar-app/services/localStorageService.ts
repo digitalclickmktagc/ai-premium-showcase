@@ -19,18 +19,24 @@ const DB_KEY = "editorial-calendar:db:v1";
 const SESSION_KEY = "editorial-calendar:session:v1";
 
 /**
- * Demo admin credentials. These are for the offline/localStorage demo only and
- * are NOT a real authentication mechanism — production uses Supabase Auth.
- * Override via VITE_ADMIN_EMAIL / VITE_ADMIN_PASSWORD.
+ * Credenciais do modo local (localStorage).
+ *
+ * Vêm SOMENTE do ambiente e não têm valor padrão. Um literal aqui acabaria
+ * dentro do pacote que o navegador baixa — foi o que aconteceu antes, e a
+ * senha ficou legível no site publicado.
+ *
+ * Sem VITE_ADMIN_PASSWORD, este modo é uma demonstração aberta: os dados são
+ * fictícios, vivem só no navegador de quem abre e não há nada a proteger.
+ * Produção nunca passa por aqui — usa o Supabase Auth.
  */
-const ADMIN_EMAIL =
-  (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim() ||
-  "admin@digitalclick.com";
-const ADMIN_PASSWORD =
-  (import.meta.env.VITE_ADMIN_PASSWORD as string | undefined) || "nexa2026";
+const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim() || "";
+const ADMIN_PASSWORD = (import.meta.env.VITE_ADMIN_PASSWORD as string | undefined) || "";
 const ADMIN_NAME =
   (import.meta.env.VITE_ADMIN_NAME as string | undefined)?.trim() ||
   "Administrador";
+
+/** True quando alguém definiu credenciais para este build. */
+export const demoCredentialsConfigured = Boolean(ADMIN_EMAIL && ADMIN_PASSWORD);
 
 function nowISO() {
   return new Date().toISOString();
@@ -85,11 +91,19 @@ export class LocalStorageService implements DataService {
   }
 
   async login(email: string, password: string): Promise<Session> {
-    const normalized = email.trim().toLowerCase();
-    if (normalized !== ADMIN_EMAIL.toLowerCase() || password !== ADMIN_PASSWORD) {
-      throw new Error("E-mail ou senha inválidos.");
+    if (demoCredentialsConfigured) {
+      const normalized = email.trim().toLowerCase();
+      if (normalized !== ADMIN_EMAIL.toLowerCase() || password !== ADMIN_PASSWORD) {
+        throw new Error("E-mail ou senha inválidos.");
+      }
     }
-    const session: Session = { role: "admin", email: ADMIN_EMAIL, name: ADMIN_NAME };
+    // Sem credenciais definidas, a demonstração é aberta de propósito: cada
+    // visitante recebe a própria cópia de dados fictícios no navegador dele.
+    const session: Session = {
+      role: "admin",
+      email: ADMIN_EMAIL || email.trim() || "demonstracao@exemplo.com",
+      name: ADMIN_NAME,
+    };
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     return session;
   }

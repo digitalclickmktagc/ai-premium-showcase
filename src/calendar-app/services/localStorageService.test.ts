@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { LocalStorageService } from "./localStorageService";
+import { LocalStorageService, demoCredentialsConfigured } from "./localStorageService";
 
 function freshService() {
   localStorage.clear();
@@ -153,17 +153,18 @@ describe("LocalStorageService — post lifecycle", () => {
 describe("LocalStorageService — auth", () => {
   beforeEach(() => localStorage.clear());
 
-  it("logs in with the demo credentials and persists the session", async () => {
+  // Sem VITE_ADMIN_PASSWORD definido (o padrão, e o que publicamos), a
+  // demonstração é aberta: não há senha a proteger nem a vazar no pacote.
+  it("entra na demonstração aberta e guarda a sessão", async () => {
     const svc = new LocalStorageService();
-    const session = await svc.login("admin@digitalclick.com", "nexa2026");
+    const session = await svc.login("qualquer@exemplo.com", "");
     expect(session.role).toBe("admin");
-    expect(svc.getSession()?.email).toBe("admin@digitalclick.com");
+    expect(svc.getSession()).not.toBeNull();
     svc.logout();
     expect(svc.getSession()).toBeNull();
   });
 
-  it("rejects invalid credentials", async () => {
-    const svc = new LocalStorageService();
-    await expect(svc.login("admin@digitalclick.com", "wrong")).rejects.toThrow();
+  it("não guarda nenhuma credencial escrita no código", async () => {
+    expect(demoCredentialsConfigured).toBe(false);
   });
 });

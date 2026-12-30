@@ -27,9 +27,14 @@ This deployment is connected to **Supabase** (see `.env`), so sign in at
 enforced server-side by RLS.
 
 If the Supabase env vars are removed, the app automatically falls back to
-**demo mode** (per-browser `localStorage`, seeded with example data), whose
-credentials default to `admin@digitalclick.com` / `nexa2026` and are
-configurable via `VITE_ADMIN_EMAIL` / `VITE_ADMIN_PASSWORD`.
+**demo mode** (per-browser `localStorage`, seeded with example data). That mode
+ships with **no credentials at all**: the login screen shows a single "Entrar na
+demonstração" button, because the data is fictional and lives only in the
+visitor's own browser.
+
+Set `VITE_ADMIN_EMAIL` and `VITE_ADMIN_PASSWORD` to gate a local build behind a
+password. Never reuse a Supabase password there: every `VITE_` variable is
+inlined into the bundle the browser downloads and is readable by anyone.
 
 ---
 
